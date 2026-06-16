@@ -1,0 +1,388 @@
+*****************************************************************
+***                Registry NSIS plugin v4.2                  ***
+*****************************************************************
+
+2023 Shengalts Aleksander aka Instructor (Shengalts@mail.ru)
+
+
+功能:
+- 强大的注册表搜索:
+   -快速算法
+   -栈中的轮转原则（先进 -> 后出）
+     即从第一个注册表键搜索到最后一个
+   -在任何根目录中搜索键、值和/或字符串
+   -带名称和/或类型的搜索
+   -带横幅支持的搜索
+   -是否带子键的搜索
+- 检查注册表键是否存在
+- 读取任何类型和大小的值
+- 写入任何类型和大小的值
+- 创建键
+- 删除值     (同 DeleteRegValue)
+- 删除键       (同 DeleteRegKey)
+- 删除空键 (如果其中没有值和子键)
+- 复制值
+- 移动值
+- 复制键
+- 移动键
+- 将键内容导出到ansi REGEDIT4或unicode REGEDIT5格式的文件
+- 将文件中的键内容导入到注册表
+- 将字符串转换为十六进制值
+- 将十六进制值转换为字符串
+
+
+**** 开放搜索 ****
+
+${registry::Open} "[fullpath]" "[Options]" $var
+
+"[fullpath]"  - 注册表路径 (Root\SubKey)
+
+	Root:
+	HKEY_CLASSES_ROOT      HKCR
+	HKEY_CURRENT_USER      HKCU
+	HKEY_LOCAL_MACHINE     HKLM
+	HKEY_USERS             HKU
+	HKEY_PERFORMANCE_DATA  HKPD
+	HKEY_CURRENT_CONFIG    HKCC
+	HKEY_DYN_DATA          HKDD
+
+"[Options]"   - "/K=[1|0] /V=[1|0] /S=[1|0] /N=[name] /T=[TYPE] /G=[1|0] /B=[0|1|2]"
+
+	/K=[1|0]
+		/K=1  - 搜索键 (默认)
+		/K=0  - 不搜索键
+	/V=[1|0]
+		/V=1  - 搜索值 (默认)
+		/V=0  - 不搜索值
+	/S=[1|0]
+		/S=1  - 搜索字符串 (默认)
+		/S=0  - 不搜索值
+	/N=[name]
+		             - 搜索所有 (默认)
+		/N=          - 搜索空的
+		/N=version   - 搜索确切名称: "version"
+		               可以用引号 "[name]", '[name]', `[name]`
+	/NS=[name]
+		/NS=version  - 对名称部分的敏感搜索: "version" (例如 "myversion")
+		               可以用引号 "[name]", '[name]', `[name]`
+	/NI=[name]
+		/NI=version  - 对名称部分的不敏感搜索: "version" (例如 "MyVersion")
+		               可以用引号 "[name]", '[name]', `[name]`
+	/T=[TYPE]
+		                                    - 搜索所有类型 (默认)
+		/T=REG_BINARY                       - 搜索 REG_BINARY
+		/T=REG_DWORD                        - 搜索 REG_DWORD
+		/T=REG_DWORD_BIG_ENDIAN             - 搜索 REG_DWORD_BIG_ENDIAN
+		/T=REG_EXPAND_SZ                    - 搜索 REG_EXPAND_SZ
+		/T=REG_MULTI_SZ                     - 搜索 REG_MULTI_SZ
+		/T=REG_NONE                         - 搜索 REG_NONE
+		/T=REG_SZ                           - 搜索 REG_SZ
+		/T=REG_LINK                         - 搜索 REG_LINK
+		/T=REG_RESOURCE_LIST                - 搜索 REG_RESOURCE_LIST
+		/T=REG_FULL_RESOURCE_DESCRIPTOR     - 搜索 REG_FULL_RESOURCE_DESCRIPTOR
+		/T=REG_RESOURCE_REQUIREMENTS_LIST   - 搜索 REG_RESOURCE_REQUIREMENTS_LIST
+		/T=REG_QWORD                        - 搜索 REG_QWORD
+	/G=[1|0]
+		/G=1  - 带子键搜索 (默认)
+		/G=0  - 不带子键搜索
+	/B=[0|1|2]
+		/B=0  - 不使用横幅 (默认)
+		/B=1  - 不使用横幅，但在细节中显示
+		        当前搜索路径
+		/B=2  - 使用横幅。返回: "path", "", "", "", "BANNER"
+		        当开始在新键中搜索时
+
+$var     句柄，如果错误则为零
+
+**** 查找第一个和下一个（一次或多次调用） ****
+
+${registry::Find} "[handle]" $var1 $var2 $var3 $var4
+
+"[handle]"   由registry::Open返回的句柄
+
+$var1        "[path]"
+$var2        "[value]" 或 "[key]"
+$var3        "[string]"
+$var4        "[TYPE]"
+	TYPE:
+	""                                -搜索完成
+	"BANNER"                          -使用横幅，仅返回路径
+	"REG_KEY"                         -找到注册表键
+	"REG_BINARY"                      -原始二进制数据
+	"REG_DWORD"                       -双字节，机器格式（英特尔低端）
+	"REG_DWORD_BIG_ENDIAN"            -双字节，大端格式
+	"REG_EXPAND_SZ"                   -带有未展开环境变量的字符串
+	"REG_MULTI_SZ"                    -多个字符串，下一个字符串由新行'$\n'分隔
+	"REG_NONE"                        -未定义类型
+	"REG_SZ"                          -以空字符结尾的字符串
+	"REG_LINK"                        -Unicode符号链接
+	"REG_RESOURCE_LIST"               -设备驱动资源列表
+	"REG_FULL_RESOURCE_DESCRIPTOR"    -硬件描述中的资源列表
+	"REG_RESOURCE_REQUIREMENTS_LIST"  -
+	"REG_QWORD"                       -64位数字
+	"INVALID"                         -无效类型代码
+
+
+**** 关闭搜索（释放内存） ****
+
+${registry::Close} "[handle]"
+
+"[handle]"   由registry::Open返回的句柄
+
+
+**** KeyExists（检查注册表键是否存在） ****
+
+${registry::KeyExists} "[fullpath]" $var
+
+$var     0 - 键存在
+        -1 - 键不存在
+
+
+**** 注册表读取 ****
+
+${registry::Read} "[fullpath]" "[value]" $var1 $var2
+
+$var1    "[string]"
+$var2    "[TYPE]"
+	TYPE:
+	""                                -值不存在
+	"REG_BINARY"                      -原始二进制数据
+	"REG_DWORD"                       -双字节，机器格式（英特尔低端）
+	"REG_DWORD_BIG_ENDIAN"            -双字节，大端格式
+	"REG_EXPAND_SZ"                   -带有未展开环境变量的字符串
+	"REG_MULTI_SZ"                    -多个字符串，下一个字符串由新行'$\n'分隔
+	"REG_NONE"                        -未定义类型
+	"REG_SZ"                          -以空字符结尾的字符串
+	"REG_LINK"                        -Unicode符号链接
+	"REG_RESOURCE_LIST"               -设备驱动资源列表
+	"REG_FULL_RESOURCE_DESCRIPTOR"    -硬件描述中的资源列表
+	"REG_RESOURCE_REQUIREMENTS_LIST"  -
+	"REG_QWORD"                       -64位数字
+	"INVALID"                         -无效类型代码
+
+
+**** 注册表写入 ****
+
+${registry::Write} "[fullpath]" "[value]" "[string]" "[TYPE]" $var
+
+"[TYPE]"  - 要写入的字符串类型
+	REG_SZ                         (例如 String #1)              同 WriteRegStr
+	REG_EXPAND_SZ                  (例如 %WINDIR%\notepad.exe)   同 WriteRegExpandStr
+	REG_MULTI_SZ                   (例如 First$\nSecond$\nThird)
+	REG_DWORD                      (例如 1234567890)             同 WriteRegDWORD
+	REG_DWORD_BIG_ENDIAN           (例如 1234567890)
+	REG_BINARY                     (例如 591B0000451F)           同 WriteRegBin
+	REG_NONE                       (例如 591B0000451F)
+	REG_LINK                       (例如 591B0000451F)
+	REG_RESOURCE_LIST              (例如 591B0000451F)
+	REG_FULL_RESOURCE_DESCRIPTOR   (例如 591B0000451F)
+	REG_RESOURCE_REQUIREMENTS_LIST (例如 591B0000451F)
+	REG_QWORD                      (例如 591B0000451F)
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 注册表额外读取 ****
+
+${registry::ReadExtra} "[fullpath]" "[value]" "[number]" $var1 $var2
+
+"[number]"  从此字节数开始读取。如果是负数，
+            则从末尾开始的字节数。
+
+$var1       "[string]"
+$var2       "[TYPE]"
+	TYPE:
+	""                                -值不存在
+	"REG_BINARY"                      -原始二进制数据
+	"REG_DWORD"                       -双字节，机器格式（英特尔低端）
+	"REG_DWORD_BIG_ENDIAN"            -双字节，大端格式
+	"REG_EXPAND_SZ"                   -带有未展开环境变量的字符串
+	"REG_MULTI_SZ"                    -多个字符串，下一个字符串由新行'$\n'分隔
+	"REG_NONE"                        -未定义类型
+	"REG_SZ"                          -以空字符结尾的字符串
+	"REG_LINK"                        -Unicode符号链接
+	"REG_RESOURCE_LIST"               -设备驱动资源列表
+	"REG_FULL_RESOURCE_DESCRIPTOR"    -硬件描述中的资源列表
+	"REG_RESOURCE_REQUIREMENTS_LIST"  -
+	"REG_QWORD"                       -64位数字
+	"INVALID"                         -无效类型代码
+
+
+**** 注册表额外写入 ****
+
+${registry::WriteExtra} "[fullpath]" "[value]" "[string]" $var
+
+"[string]"  - 将此字符串追加到已存在的字符串
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 创建注册表键 ****
+
+${registry::CreateKey} "[fullpath]" $var
+
+"[fullpath]"  - 要创建的键（如有必要，递归创建）
+
+$var     1 - [fullpath] 已存在
+         0 - [fullpath] 成功创建
+        -1 - 错误
+
+
+**** 删除注册表值（同 DeleteRegValue） ****
+
+${registry::DeleteValue} "[fullpath]" "[value]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 删除注册表键（同 DeleteRegKey） ****
+
+${registry::DeleteKey} "[fullpath]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 删除空注册表键（如果其中没有值和子键） ****
+
+${registry::DeleteKeyEmpty} "[fullpath]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 复制注册表值 ****
+
+${registry::CopyValue} "[fullpath_source]" "[value_source]" "[fullpath_target]" "[value_target]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 移动注册表值 ****
+
+${registry::MoveValue} "[fullpath_source]" "[value_source]" "[fullpath_target]" "[value_target]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 复制注册表键 ****
+
+${registry::CopyKey} "[fullpath_source]" "[fullpath_target]\[new_key_name]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 移动注册表键 ****
+
+${registry::MoveKey} "[fullpath_source]" "[fullpath_target]\[new_key_name]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 注册表导出（保存到REGEDIT4格式的文件） ****
+
+${registry::SaveKey} "[fullpath]" "[file]" "[Options]" $var
+
+"[fullpath]"  - 注册表路径（Root\SubKey）
+
+	Root:
+	HKEY_CLASSES_ROOT      HKCR
+	HKEY_CURRENT_USER      HKCU
+	HKEY_LOCAL_MACHINE     HKLM
+	HKEY_USERS             HKU
+	HKEY_PERFORMANCE_DATA  HKPD
+	HKEY_CURRENT_CONFIG    HKCC
+	HKEY_DYN_DATA          HKDD
+
+"[file]"      - 导出到此文件
+
+"[Options]"   - "/U=[0|1] /A=[0|1] /D=[0|1|2] /N=[name] /G=[1|0] /B=[0|1]"
+
+	/U=[0|1]
+		/U=0  - "REGEDIT4" ansi格式（ansi NSIS默认）
+		/U=1  - "Windows Registry Editor Version 5.00" unicode格式（unicode NSIS默认）
+	/A=[0|1]
+		/A=0  - 总是创建新文件（默认）
+		/A=1  - 如果文件存在则追加数据，
+		        如果不存在则创建新文件
+
+	/D=[0|1|2]
+		/D=0  - 不删除任何键（默认）
+		/D=1  - 恢复前仅删除根键
+		/D=2  - 恢复前删除键
+
+	/N=[name]
+		             - 搜索所有值（默认）
+		/N=          - 搜索空值
+		/N=version   - 搜索确切的值："version"
+		               可以用引号表示"[name]", '[name]', `[name]`
+
+	/G=[1|0]
+		/G=1  - 搜索子键（默认）
+		/G=0  - 不搜索子键
+
+	/B=[0|1]
+		/B=0  - 不显示搜索路径（默认）
+		/B=1  - 显示当前搜索路径的详细信息
+
+$var     0 - 成功
+        -1 - 错误
+
+
+**** 注册表导入（从文件恢复） ****
+
+${registry::RestoreKey} "[file]" $var
+
+$var     0 - 成功
+        -1 - 错误
+
+注意:
+${registry::RestoreKey} 简单执行regedit:  regedit /s "[file]"
+
+
+**** StrToHexA（将字符串转换为ansi十六进制值） ****
+
+${registry::StrToHexA} "[string]" $var
+
+"[string]"  - 要转换的字符串
+
+$var  - Ansi十六进制字符串
+
+
+**** StrToHexW（将字符串转换为unicode十六进制值） ****
+
+${registry::StrToHexW} "[string]" $var
+
+"[string]"  - 要转换的字符串
+
+$var  - Unicode十六进制字符串
+
+
+**** HexToStrA（将ansi十六进制值转换为字符串） ****
+
+${registry::HexToStrA} "[hex_string]" $var
+
+"[string]"  - 要转换的Ansi十六进制字符串
+
+$var  - 字符串
+
+
+**** HexToStrW（将unicode十六进制值转换为字符串） ****
+
+${registry::HexToStrW} "[hex_string]" $var
+
+"[string]"  - 要转换的Unicode十六进制字符串
+
+$var  - 字符串
+
+
+**** 卸载插件 ****
+
+${registry::Unload}

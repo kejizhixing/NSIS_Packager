@@ -1,0 +1,12 @@
+release/
+debug/
+ui_mainwindow.h
+moc_*.cpp
+qrc_*.cpp
+*.pro.user
+Makefile*
+*.o
+*.obj
+*.res
+.qtc_clangd/
+.qtcreator/

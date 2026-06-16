@@ -1,0 +1,79 @@
+== 描述 ==
+
+nxs.dll 是 NSIS 插件，显示带有进度条和取消按钮的横幅。这实际上是重新工作过的 saivert 的 "NxS MSI LoaderDlg" 插件，具有更好的稳定性。
+
+== 命令行（NSIS 脚本） ==
+
+插件入口点：Show, Update, Destroy, HasUserAborted, getWindow
+
+=== Show DLL 函数 ===
+
+ nxs::Show /NOUNLOAD "对话框标题文本" [/top "顶部文本"] [/sub "子文本（更多信息）"]
+                                           [/h 1] [/pos 43] [/max 100] [/can 1] [/marquee 50] [/end]
+
+; /top
+: 设置图标右侧的顶部文本，最多 3 行。
+
+; /sub
+: 设置进度条控件上方的子文本，最多 3 行。
+
+; /h
+: 显示/隐藏任务栏对话框按钮。需要一个数字：1 表示隐藏。0 表示显示。
+
+; /pos
+: 设置进度条位置。从 0 到 100 或 /max 值。
+
+; /max
+: 设置进度条控件的步数。默认值是 100。
+
+; /can
+: 在对话框上启用/禁用取消按钮。需要一个数字：1 = 启用，0 = 禁用。默认是禁用的。
+
+; /marquee
+: 启用/禁用跑马灯样式和条速度。0 移除跑马灯样式，>0 定义移动间隔（例如 50 毫秒）。
+
+; /end
+: 停止堆栈读取。如果不使用，插件会读取到'堆栈底部'并使用找到的最后一个字符串作为标题。
+
+=== Update DLL 函数 ===
+
+ nxs::Update /NOUNLOAD [... 任何已更改的 Show 参数 ...]
+
+更新横幅，支持任何 Show 参数，但在大多数情况下它更简单 - 只有更改的参数。
+
+=== getWindow DLL 函数 ===
+
+ nxs::getWindow /NOUNLOAD
+
+返回横幅（对话框）窗口句柄（HWND）使用：Pop $0；$0 接收句柄。在大多数情况下你不需要这个 :)
+
+=== HasUserAborted DLL 函数 ===
+
+ nxs::HasUserAborted /NOUNLOAD
+
+检查是否按下了取消按钮，使用：Pop $R0；如果用户点击了取消，$R0 的值是 "1"，否则是 "0"（零）。
+
+=== Destroy DLL 函数 ===
+
+ nxs::Destroy
+
+销毁对话框。
+
+
+== 示例 ==
+
+包中包含几个 nsi 脚本。
+nxs::Show /NOUNLOAD `$(^Name) 安装程序` /top \
+                    `安装程序正在安装某些内容$\r$\n请稍候...` \
+                     /sub `$\r$\n$\r$\n 准备中...` /h 0 /pos 0 \
+                     /can 1 /end
+; 在这里添加你的初始化代码
+nxs::Update /NOUNLOAD /sub "$\r$\n$\r$\n 完成 50%" /pos 50 /end
+; 在这里添加更多代码
+nxs::Destroy
+
+== 致谢 ==
+
+非常感谢合作者：
+saivert - 基础代码。
+Instructor - 修复基础代码错误的想法 :)；所有测试和包含的样本。

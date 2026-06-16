@@ -1,0 +1,81 @@
+StdUtils - NSIS 的瑞士军刀
+此插件提供了许多来自 C 标准库的 "标准" 函数，这些函数是程序员从 C/C++ 和其他 "高级" 语言中习惯使用的，
+但通常在 NSIS 中不可用。为了尽可能保持插件的小巧，并具有最大的兼容性，使用了 Visual C++ 运行时 v6.0 
+"MSVCRT.DLL"，它是所有版本的 Windows（自 Windows 2000 起）的组成部分。这意味着 C++ 运行时既不需要
+作为单独的 DLL 发送，也不需要静态链接到插件中。
+
+多年来，添加了许多与 C 标准库不直接相关的附加函数：例如，此插件提供了一些方便函数来处理字符串，如修剪空
+白或验证给定的文件名。还有一些函数可以方便地访问已传递给安装程序的命令行参数。此外，还有一个用于
+SHFileOperation 函数的包装器，可以用来使用 Windows Shell 复制或移动文件，以及一个有效地将一个文件
+的内容追加到另一个文件的函数。此外，插件提供了一种在提升的上下文（也称为 "管理员模式"）中从安装程序以非
+提升的方式（也称为 "用户模式"）启动程序的方法。除此之外，还有一组函数可以用来检测安装程序正在运行的真实
+Windows 版本，这些函数在 Windows 8.1（及更高版本）上仍然可以正确/可靠地工作，而在这些版本上，微软已
+经破坏了 GetVersionEx() 系统函数。而且，如果这还不够，插件可以计算给定文件或文本消息的加密哈希，使用
+各种最先进的哈希函数，包括 SHA-{1,2,3}。最后但并非最不重要的是，插件提供了一种基于 ShellExecuteEx 
+的 ExecShell 变体，具有 "等待进程终止" 功能，以及一个用于调用 "shell verbs" 的函数 - 用于以编程方
+式将快捷方式固定到任务栏。
+
+总的来说，我将此插件用作我在基于 NSIS 的安装程序中需要的所有小东西的 "瑞士军刀"，但 NSIS 并未提供开箱
+即用的功能。提供 ANSI 和 Unicode 构建。支持所有 Windows 版本，从 Windows XP 开始。
+
+可用函数
+以下函数由 StdUtils 插件提供：
+!define StdUtils.Time             #time(), 如 C 标准库中的函数
+!define StdUtils.GetMinutes       #GetSystemTimeAsFileTime(), 返回分钟数
+!define StdUtils.GetHours         #GetSystemTimeAsFileTime(), 返回小时数
+!define StdUtils.GetDays          #GetSystemTimeAsFileTime(), 返回天数
+!define StdUtils.Rand             #rand(), 如 C 标准库中的函数
+!define StdUtils.RandMax          #rand(), 如 C 标准库中的函数，带有最大值
+!define StdUtils.RandMinMax       #rand(), 如 C 标准库中的函数，带有最小/最大值
+!define StdUtils.RandList         #rand(), 如 C 标准库中的函数，支持列表
+!define StdUtils.RandBytes        #生成随机字节，返回为 Base64 编码的字符串
+!define StdUtils.FormatStr        #sprintf(), 如 C 标准库中的函数，一个 '%d' 占位符
+!define StdUtils.FormatStr2       #sprintf(), 如 C 标准库中的函数，两个 '%d' 占位符
+!define StdUtils.FormatStr3       #sprintf(), 如 C 标准库中的函数，三个 '%d' 占位符
+!define StdUtils.ScanStr          #sscanf(), 如 C 标准库中的函数，一个 '%d' 占位符
+!define StdUtils.ScanStr2         #sscanf(), 如 C 标准库中的函数，两个 '%d' 占位符
+!define StdUtils.ScanStr3         #sscanf(), 如 C 标准库中的函数，三个 '%d' 占位符
+!define StdUtils.TrimStr          #从字符串中移除空格，左右两侧
+!define StdUtils.TrimStrLeft      #从字符串中移除空格，仅左侧
+!define StdUtils.TrimStrRight     #从字符串中移除空格，仅右侧
+!define StdUtils.RevStr           #反转字符串，例如 "reverse me" <-> "em esrever"
+!define StdUtils.ValidFileName    #测试字符串是否为有效的文件名 - 不允许路径
+!define StdUtils.ValidPathSpec    #测试字符串是否为有效的完整(!)路径规范
+!define StdUtils.ValidDomainName  #测试字符串是否为有效的主机名或域名
+!define StdUtils.StrToUtf8        #将字符串从 Unicode (UTF-16) 或 ANSI 转换为 UTF-8 字节
+!define StdUtils.StrFromUtf8      #将字符串从 UTF-8 字节转换为 Unicode (UTF-16) 或 ANSI
+!define StdUtils.SHFileMove       #SHFileOperation(), 使用 FO_MOVE 操作
+!define StdUtils.SHFileCopy       #SHFileOperation(), 使用 FO_COPY 操作
+!define StdUtils.AppendToFile     #将现有文件的内容追加到另一个文件
+!define StdUtils.ExecShellAsUser  #从提升的安装程序以非提升的用户身份 ShellExecute()
+!define StdUtils.InvokeShellVerb  #调用 "shell verb"，例如将项目固定到任务栏
+!define StdUtils.ExecShellWaitEx  #ShellExecuteEx(), 返回新进程的句柄
+!define StdUtils.WaitForProcEx    #WaitForSingleObject(), 例如等待正在运行的进程
+!define StdUtils.GetParameter     #获取特定命令行选项的值
+!define StdUtils.TestParameter    #测试是否设置了特定的命令行选项
+!define StdUtils.ParameterCnt     #获取命令行标记的数量，类似于 main() 中的 argc
+!define StdUtils.ParameterStr     #获取第 n 个命令行标记，类似于 main() 中的 argv[i]
+!define StdUtils.GetAllParameters #获取完整的命令行，但不包括可执行文件名
+!define StdUtils.GetRealOSVersion #获取 *真实* 的 Windows 版本号，即使在 Windows 8.1+ 上
+!define StdUtils.GetRealOSBuildNo #获取 *真实* 的 Windows 构建号，即使在 Windows 8.1+ 上
+!define StdUtils.GetRealOSName    #获取 *真实* 的 Windows 版本，作为一个 "友好" 的名称
+!define StdUtils.GetOSEdition     #获取 Windows 版本，即 "workstation" 或 "server"
+!define StdUtils.GetOSReleaseId   #获取 Windows 发行标识符（在 Windows 10 上）
+!define StdUtils.GetOSReleaseName #获取 Windows 发行版（在 Windows 10 上），作为一个 "友好" 的名称
+!define StdUtils.VerifyOSVersion  #将 *真实* 的操作系统与预期的版本号进行比较
+!define StdUtils.VerifyOSBuildNo  #将 *真实* 的操作系统与预期的构建号进行比较
+!define StdUtils.HashText         #从文本字符串计算哈希值 (CRC32, MD5, SHA1/2/3, BLAKE2)
+!define StdUtils.HashFile         #从文件计算哈希值 (CRC32, MD5, SHA1/2/3, BLAKE2)
+!define StdUtils.NormalizePath    #简化路径以生成直接的、格式良好的路径
+!define StdUtils.GetParentPath    #通过删除路径的最后一个组件获取父路径
+!define StdUtils.SplitPath        #分割给定路径的组件
+!define StdUtils.GetDrivePart     #获取路径的驱动器组件
+!define StdUtils.GetDirectoryPart #获取路径的目录组件
+!define StdUtils.GetFileNamePart  #获取路径的文件名组件
+!define StdUtils.GetExtensionPart #获取路径的文件扩展名组件
+!define StdUtils.TimerCreate      #创建一个新的事件定时器，将定期触发
+!define StdUtils.TimerDestroy     #销毁使用 TimerCreate() 创建的正在运行的定时器
+!define StdUtils.ProtectStr       #使用 Windows 的 DPAPI 保护给定的字符串
+!define StdUtils.UnprotectStr     #解保护通过 ProtectStr() 保护的字符串
+!define StdUtils.GetLibVersion    #获取当前 StdUtils 库版本（用于调试）
+!define StdUtils.SetVerbose       #启用或禁用 "verbose" 模式（用于调试）

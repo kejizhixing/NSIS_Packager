@@ -1,0 +1,160 @@
+nsisXML -- 一个小型的NSIS插件，通过MSXML操作XML数据
+网站：http://wiz0u.free.fr/prog/nsisXML
+-----------------------------------------------------------------
+
+您通常可以使用它来：
+- 创建、读取、修改、写入XML文件
+- 创建、删除、搜索XML节点
+- 设置/获取节点内容或属性
+
+注意事项
+-----
+* 为了简单起见，我决定使用变量$0到$3来表示大多数参数和
+    返回值，而不是使用堆栈进行推送/弹出操作
+    因此，在处理nsisXML时，请避免将这些变量用于其他用途
+* 对于7位ASCII范围之外的字符，将生成UTF8文本，但如果安装程序在不同的代码页系统上运行，
+    我不确定会不会有代码页问题
+    我建议您不要向nsisXML提供包含此类字符的NSIS常量字符串。然而，基于目标系统的字符串（如路径）应该没问题。
+* 新创建的XML文件不会有很好的缩进（但它仍然是正确的XML！）
+    如果您加载、修改并保存一个已经缩进的XML文件，它将会
+    保持良好的缩进（这是MSXML的工作方式）
+* 插件当然要求目标系统上已经安装了MSXML
+    它应该可以与任何版本的MSXML正常运行，并将自动使用最新版本。
+    检查MS知识库Q269238了解随Windows和Internet Explorer一起提供的MSXML版本
+    （总结：每台安装了IE 4.0或更新版本的计算机都安装了MSXML）
+
+变量含义
+-----------------
+$0    XML文档根的引用（整数）
+$1    父节点的引用（整数）
+$2    子节点的引用（整数）
+$3    依情况而定 - 见函数描述
+
+使用方法
+-----
+nsisXML::create
+    在内存中创建一个空的XML文档，并在$0和$1中返回其引用
+
+nsisXML::load <filename>
+    将给定的XML文件加载到文档$0中
+    要求$0中已经创建了一个XML文档
+    （如果XML文档$0不为空，所有内容将被丢弃）
+    如果发生错误，将$0设置为0
+
+nsisXML::loadAndValidate <filename>
+    与load相同，但如果存在架构，则对XML执行验证，并
+    解析外部定义（可能尝试建立互联网连接）
+
+nsisXML::save <filename>
+    将当前文档$0保存到给定文件
+
+nsisXML::createProcessingInstruction <target> <data>
+    创建一个新的'处理指令'节点，并在$2中返回其引用
+
+nsisXML::createElement <tag name>
+    创建一个具有给定标签名的新元素节点（最初为空），并在$2中返回其引用
+
+nsisXML::createElementInNS <tag name> <namespace>
+    在给定的命名空间内创建一个具有给定标签名的新元素节点（最初为空），并在$2中返回其引用
+
+nsisXML::appendChild
+    将节点$2作为节点$1的子节点附加上
+
+nsisXML::insertBefore
+    将节点$2插入为节点$1的子节点，在节点$3的左侧
+    （$3必须是$1的子节点的引用）
+
+nsisXML::setAttribute <attribute name> <value>
+    在节点$2上设置给定的属性及其值
+
+nsisXML::getAttribute <attribute name>
+    在$3中返回节点$2的给定属性名的值
+    如果找不到属性，则返回一个空字符串
+
+nsisXML::setText <content text>
+    设置节点$2的文本内容（<>标签之间的文本</>）
+
+nsisXML::getText
+    在$3中返回节点$2的文本内容
+
+nsisXML::select <XPath expression>
+    找到与给定XPath表达式匹配的第一个节点，并在$1和$2中返回其引用
+    如果找不到，则引用将为0
+
+nsisXML::parentNode
+    在$1中返回节点$2的父节点的引用
+
+nsisXML::removeChild
+    从节点$1的子节点列表中移除节点$2
+
+nsisXML::release <node reference>
+    立即释放与给定节点（通常是$2、$1或$0）相关联的内存
+    对于每个返回节点引用的nsisXML函数，您可能希望在完成引用后释放其内存。
+    但是，请注意，在任何情况下，当您的安装程序终止时，MSXML使用的所有内存都将被释放。
+    （所以通常这不是一个大问题）
+
+示例脚本 #1
+-----------------
+    nsisXML::create
+    nsisXML::createProcessingInstruction "xml" 'version="1.0" encoding="UTF-8" standalone="yes"'
+    nsisXML::appendChild
+    nsisXML::createElement "main"    ; 创建主文档元素节点
+    nsisXML::appendChild
+    StrCpy $1 $2              ; 移动到此节点并创建其子节点：
+    nsisXML::createElementInNS "child" "namespace"
+    nsisXML::setAttribute "attrib" "value"
+    nsisXML::setText "content"
+    nsisXML::appendChild
+    nsisXML::createElement "child"
+    nsisXML::setAttribute "attrib" "value2"
+    nsisXML::setAttribute "active" "yes"
+    nsisXML::setText "content2"
+    nsisXML::appendChild
+    nsisXML::save "Sample.xml"
+
+此脚本将创建以下XML文件：
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<main><child attrib="value">content</child><child attrib="value2" active="yes">content2</child></main>
+
+示例脚本 #2
+-----------------
+    nsisXML::create
+    nsisXML::load "Sample.xml"
+    nsisXML::select '/main/child[@attrib="value2"]'
+    IntCmp $2 0 notFound
+    nsisXML::getAttribute "active"
+    DetailPrint "属性 'active' 的值为 $3"
+    nsisXML::getText
+    DetailPrint "标签 <child> 包含内容：$3"
+    nsisXML::parentNode
+    nsisXML::removeChild
+    nsisXML::save "Sample.xml"
+
+如果应用于之前的"Sample.xml"文件，这将打印出"value2"，
+然后是"content2"，并修改Sample.xml如下：
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<main><child attrib="value">content</child></main>
+
+历史
+-------
+2012-08-10：添加了用于xmlns（命名空间）支持的"createElementInNS"
+2010-04-02：添加了"release"以防止内存泄漏。
+            自动使用最新的可用MSXML
+            DLL不再在每次调用后卸载（您不再需要/NOUNLOAD）
+2010-02-04：添加了Unicode NSIS的变体
+2006-03-22：添加了"insertBefore"
+2006-03-13：修改了"load"。添加了"loadAndValidation"
+
+许可证
+-------
+版权所有（c）2005-2012 Olivier Marcoux
+
+本软件按原样提供，没有任何明示或暗示的保证。作者不对使用本软件造成的任何损害承担任何责任。
+
+任何人都可以将本软件用于任何目的，包括商业应用，并自由地修改和重新分发，但受以下限制：
+
+    1. 不得歪曲本软件的起源；您不得声称您编写了原始软件。如果您在产品中使用此软件，应该在产品文档中进行确认，但不是必需的。
+
+    2. 修改后的源代码版本必须明确标记为修改版本，并且不能被误传为原始软件。
+
+    3. 本通知不得从任何源代码分发中删除或更改。

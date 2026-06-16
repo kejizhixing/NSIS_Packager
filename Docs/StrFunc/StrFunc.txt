@@ -1,0 +1,684 @@
+字符串函数头文件说明
+-----------------------------------
+
+字符串函数头文件包含一组优秀的字符串操作函数，
+以更简单的方式在 NSIS 脚本中包含和调用。
+
+如何使用
+----------
+
+  基本语法
+  ------------
+
+  参数按以下格式指定：
+  必需 (必需) (选项1 | 选项2) [可选或附加选项]
+  [选项1 | 选项2]
+
+  命令标题中的星号（*****）表示该函数的实用性（个人意见）。
+  星号越多，越有用。5 颗星（*****）是最有用的。
+
+  任何时候提到"默认值为"意味着您可以使用提到的值
+  或保留为空，结果相同。
+
+  如果您希望某个值（例如文本）是语言特定的，请设置
+  语言字符串（使用 LangString）并将 $(STRINGNAME) 定义为值。
+
+  如果您想将 ` 添加到字符串中，应该始终使用 $\` 转义它，
+  因为头文件宏函数使用 ` 来分隔参数。
+
+  1. 包含头文件
+  ----------------------
+
+    !include "StrFunc.nsh"
+
+    StrFunc.nsh 位于 Include 目录中，因此您无需指定路径。
+
+    您必须将此命令放在本头文件中使用的任何命令之前。
+
+  2. 定义
+  ----------
+
+    本头文件包含一些定义，这些定义可以简化那些担心本头文件
+    有时会强加大量更改的人的工作，或者那些有应用程序需要
+    将其发挥到最大容量的人的工作。在尝试这些之前，
+    请查看以下信息：
+
+      - 定义值中的每个项目由 "|" 分隔，每个子项目
+        （项目中的项目）由 " " 分隔。
+
+      - 使用 ${StrTok} $var "${DefineName}" "|" "$counter" "0" 获取定义中的
+        每个项目。对于子项目，在获取所需项目的值后，
+        使用 ${StrTok} $var2 "$var" " " "$counter2" "0"。
+
+      - ${StrFunc_List} 由头文件自动生成。其余
+        手动添加到头文件中。
+
+    2.1 定义列表：
+    -----------------
+
+    StrFunc_List - 列出 StrFunc 头文件中当前可用的所有函数名称。
+
+    *_List       - 列出"*"函数当前可用的所有参数名称。
+                   （* = 函数名称 - 例如 StrTok_List）。
+
+    *_TypeList   - 列出"*"函数所有参数的类型。
+                   （* = 函数名称 - 例如 StrTok_List）。每个参数可能的类型：
+
+                   - Output - 需要一个变量来输出函数结果。
+
+                   - Text   - 需要文本或数字作为输入。
+
+                   - Mixed  - 需要文本、数字或选项作为输入。
+                              每个跟在 "Mixed" 词后面的子项目是一个
+                              选项。第一个选项始终是默认的。
+                              两个连续空格 "  " 表示
+                              该子项目为空。
+
+                   - Option - 需要一个选项作为输入。每个跟在
+                              "Option" 词后面的子项目是一个选项。
+                              第一个选项始终是默认的。两个
+                              连续空格 "  " 表示该子项目为空。
+
+  3. 命令
+  -----------
+
+  某些命令有特殊的使用规范。请参阅
+  "3.3 命令"部分中的命令文档。
+
+    3.1 如何在安装区段和函数中使用命令
+    ---------------------------------------------------------
+
+    在安装区段和函数中使用的每个命令都必须在
+    任何区段和函数之前（且之外）声明，且不带参数。
+
+    示例：
+    --------
+
+    ${UsingStrFunc} StrStr
+
+    3.2 如何在卸载区段和函数中使用命令
+    -----------------------------------------------------------
+
+    卸载区段和函数的命令在名称前有 "Un"。
+
+    示例：
+    --------
+
+    ${UsingStrFunc} UnStrStr
+
+    包含安装和卸载命令的完整示例：
+    ------------------------------------------------------------
+
+
+    !include "StrFunc.nsh"
+
+    ${UsingStrFunc} StrStr # 可用于安装区段和函数
+
+    ${UsingStrFunc} UnStrStr # 可用于卸载区段和函数
+
+    Section
+
+      ${StrStr} $0 "OK! Now what?" "wh"
+
+    SectionEnd
+
+    Section Uninstall
+
+      ${UnStrStr} $0 "OK! Now what?" "wh"
+
+    SectionEnd
+
+    3.3 命令
+    ------------
+
+    =========================================================================
+    **                                                             ${StrCase}
+    -------------------------------------------------------------------------
+    ResultVar String Type(|L|U|T|S|<>)
+    =========================================================================
+    将"String"转换为"Type"大小写。使用 LogicLib。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要转换为"Type"大小写的字符串。
+
+      Type
+      要转换为的字符串大小写类型：
+
+        - "" = 原始大小写（与"String"相同）
+        - L = 小写（这只是一个示例。一个非常简单的示例。）
+        - U = 大写（这只是一个示例。一个非常简单的示例。）
+        - T = 标题大小写（这是一个示例。一个非常简单的示例。）
+        - S = 句子大小写（这是一个示例。一个非常简单的示例。）
+        - <> = 切换大小写（这是一个示例。一个非常简单的示例。）
+
+      默认值为 ""（原始大小写）。
+
+    结果值 -> ResultVar：
+
+      以"Type"大小写表示的"String"。
+
+    示例：
+
+      ${StrCase} $0 '"Você" is "You" in English.' "U"
+                    [__(_)__()___()__()__(____)_]
+
+      $0 = '"VOCÊ" IS "YOU" IN ENGLISH.'
+
+    =========================================================================
+    *                                                               ${StrClb}
+    -------------------------------------------------------------------------
+    ResultVar String Action(|>|<|<>)
+    =========================================================================
+    根据参数"Action"的值对剪贴板执行操作。使用 LogicLib。
+
+    参数：
+
+      String
+      如果 "Action" = ">" 或 "<>" - 要放入剪贴板的字符串。
+
+      Action
+      可以是以下值之一：
+
+        - "" = 清空剪贴板。
+        - ">" = 设置字符串到剪贴板。
+        - "<" = 从剪贴板获取字符串。
+        - "<>" = 与剪贴板交换字符串。
+
+    结果值 -> ResultVar：
+
+      如果 "Action" = "<" 或 "<>" - 在剪贴板上找到的字符串。
+
+    =========================================================================
+    ***                                                        ${StrIOToNSIS}
+    -------------------------------------------------------------------------
+    ResultVar String
+    =========================================================================
+    将"String"从 Install Options 插件转换为 NSIS 支持的格式。
+    转换转义符、反斜杠、回车、换行和制表符。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要转换为 NSIS 可支持格式的字符串。
+
+    结果值 -> ResultVar：
+
+      NSIS 可支持的"String"。
+
+    示例：
+
+      ${StrIOToNSIS} $0 "\r\n\t\\This is just an example\\"
+                        [()()()()_______________________()]
+
+      $0 = "$\r$\n$\t\This is just an example\"
+
+    =========================================================================
+    *                                                               ${StrLoc}
+    -------------------------------------------------------------------------
+    ResultVar String StrToSearchFor CounterDirection(>|<)
+    =========================================================================
+    在"String"中搜索"StrToSearchFor"并根据"CounterDirection"返回其位置。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"StrToSearchFor"的字符串。
+
+      StrToSearchFor
+      要在"String"中搜索的字符串。
+
+      CounterDirection(>|<)
+      计数器增加的方向。默认值为 ">"。
+      (> = 从左到右增加，< = 从右到左增加)
+
+    结果值 -> ResultVar：
+
+      根据"OffsetDirection"，"StrToSearchFor"所在的位置。
+
+    示例：
+
+      ${StrLoc} $0 "This is just an example" "just" "<"
+                            (__)<<<<<<<<<<<
+
+      $0 = "11"
+
+    =========================================================================
+    ***                                                        ${StrNSISToIO}
+    -------------------------------------------------------------------------
+    ResultVar String
+    =========================================================================
+    将"String"从 NSIS 格式转换为 Install Options 插件支持的格式。
+    转换转义符、反斜杠、回车、换行和制表符。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要转换为 Install Options 插件可支持格式的字符串。
+
+    结果值 -> ResultVar：
+
+      Install Options 插件可支持的"String"。
+
+    示例：
+
+      ${StrNSISToIO} $0 "$\r$\n$\t\This is just an example\"
+                        [(_)(_)(_)^_______________________^]
+
+      $0 = "\r\n\t\\This is just an example\\"
+
+    =========================================================================
+    *****                                                           ${StrRep}
+    -------------------------------------------------------------------------
+    ResultVar String StrToReplace ReplacementString
+    =========================================================================
+    在"String"中搜索所有"StrToReplace"并将其替换为
+    "ReplacementString"。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"StrToReplace"的字符串。
+
+      StrToReplaceFor
+      要在"String"中搜索的字符串。
+
+      StringToBeReplacedWith
+      在"String"中找到"StringToReplace"时要替换的字符串。
+
+    结果值 -> ResultVar：
+
+      所有出现的"StringToReplace"都被替换为
+      "ReplacementString"的"String"。
+
+    示例：
+
+      ${StrRep} $0 "This is just an example" "an" "one"
+                    [____________()_______]
+
+      $0 = "This is just one example"
+
+    =========================================================================
+    ***                                                            ${StrSort}
+    -------------------------------------------------------------------------
+    ResultVar String CenterStr LeftStr RightStr IncludeLeftStr(1|0)
+    IncludeCenterStr(1|0) IncludeRightStr(1|0)
+    =========================================================================
+    在"String"中搜索"CenterStr"，并仅返回
+    "LeftStr"和"RightStr"之间的值，使用"IncludeCenterStr"包含或不包含
+    "CenterStr"，使用"IncludeLeftStr"包含或不包含"LeftStr"，
+    使用"IncludeRightStr"包含或不包含"RightStr"。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"CenterStr"的字符串。
+
+      CenterStr
+      要在"String"中搜索的字符串。
+
+      LeftStr
+      "CenterStr"左侧第一个出现的"LeftStr"。
+      如果为空值或未找到，将返回
+      "CenterStr"左侧的所有内容。
+
+      RightStr
+      "CenterStr"右侧第一个出现的"RightStr"。
+      如果为空值或未找到，将返回
+      "CenterStr"右侧的所有内容。
+
+      IncludeLeftStr(1|0)
+      是否在结果值中包含"LeftStr"。默认值为 1
+      （True）。（1 = True，0 = False）
+
+      IncludeCenterStr(1|0)
+      是否在结果值中包含"CenterStr"。默认值为 1
+      （True）。（1 = True，0 = False）
+
+      IncludeRightStr(1|0)
+      是否在结果值中包含"RightStr"。默认值为 1
+      （True）。（1 = True，0 = False）
+
+    结果值 -> ResultVar：
+
+      找到的"CenterStr"的"LeftStr"和"RightStr"之间的字符串，
+      如果"IncludeLeftRightStr"为 1 则包含或不包含"LeftStr"和"RightStr"，
+      如果"IncludeCenterStr"为 1 则包含或不包含"CenterStr"。
+
+    示例：
+
+      ${StrSort} $0 "This is just an example" " just" "" "ple" "0" "0" "0"
+                    [_______(___)_______]( )
+                              C           R
+
+      $0 = "This is an exam"
+
+    =========================================================================
+    *****                                                           ${StrStr}
+    -------------------------------------------------------------------------
+    ResultVar String StrToSearchFor
+    =========================================================================
+    在"String"中搜索"StrToSearchFor"。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"StrToSearchFor"的字符串。
+
+      StrToSearchFor
+      要在"String"中搜索的字符串。
+
+    结果值 -> ResultVar：
+
+      "StrToSearchFor" + 在"String"中找到"StrToSearchFor"之后的字符串。
+
+    示例：
+
+      ${StrStr} $0 "This is just an example" "just"
+                   >>>>>>>>>{_)____________]
+
+      $0 = "just an example"
+
+    =========================================================================
+    *****                                                        ${StrStrAdv}
+    -------------------------------------------------------------------------
+    ResultVar String StrToSearchFor SearchDirection(>|<)
+    ResultStrDirection(>|<) DisplayStrToSearch(1|0) Loops CaseSensitive(0|1)
+    =========================================================================
+    在"String"中按"SearchDirection"指定的方向搜索"StrToSearchFor"，
+    并循环"Loops"次。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"StrToSearchFor"的字符串。
+
+      StrToSearchFor
+      要在"String"中搜索的字符串。
+
+      SearchDirection (>|<)
+      您希望搜索的方向。默认值为 ">"（向右）。
+      (< = 向左，> = 向右)
+
+      ResultStrDirection (>|<)
+      结果字符串基于"StrToSearchFor"位置的方向。
+      默认值为 ">"（向右）。(< = 向左，> = 向右)
+
+      DisplayStrToSearch (1|0)
+      在结果中显示"StrToSearchFor"。默认值为 "1"（True）。
+      （1 = True，0 = False）
+
+      Loops
+      代码在"String"中搜索"StrToSearchFor"的次数，不包括
+      原始执行。默认值为 "0"（1 次代码执行）。
+
+      CaseSensitive(0|1)
+      如果为 "1"，搜索将区分大小写。
+      如果为 "0"，则不区分大小写。
+      默认值为 "0"（不区分大小写）。
+
+
+    结果值 -> ResultVar：
+
+      如果"DisplayStrToSearch"为 1，则为 "StrToSearchFor" + 在
+      "StrToSearchFor"之后或之前的结果字符串，取决于"ResultStrDirection"。
+
+    错误结果：
+
+      当未找到"StrToSearchFor"时，将返回空字符串。
+
+      当您在"StrToSearchFor"中不放入任何内容时，将返回"String"并设置
+      错误标志。
+
+      当您在"String"中不放入任何内容时，将返回空字符串并设置
+      错误标志。
+
+    示例：
+
+      ${StrStrAdv} $0 "This IS really just an example" "IS " ">" ">" "0" "0" "1"
+                       >>>>>( )[____________________]
+
+
+      $0 = "really just an example"
+
+    =========================================================================
+    ****                                                            ${StrTok}
+    -------------------------------------------------------------------------
+    ResultVar String Separators ResultPart[L] SkipEmptyParts(1|0)
+    =========================================================================
+    返回"String"中两个"Separators"之间的第"ResultPart"部分。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索"Separators"的字符串。
+
+      Separators
+      要在"String"中查找的字符。
+
+      ResultPart[L]
+      要在两个"Separators"之间的"StrToTokenize"中找到的部分编号。
+      可以是任何数字，从 0 开始，以及 "L" 表示最后一部分。
+      默认值为 L（最后一部分）。
+
+      SkipEmptyParts(1|0)
+      跳过两个"Separators"之间的空字符串部分。默认值为 1（True）。
+      （1 = True，0 = False）
+
+    结果值 -> ResultVar：
+
+      两个"Separators"之间编号为"Part"的"String"部分。
+
+    示例：
+
+      1) ${StrTok} $0 "This is, or is not, just an example" " ," "4" "1"
+                       (  ) ()  () () [_]  (  ) () (     )
+                       0    1   2  3  4    5    6  7
+         $0 = "not"
+
+      2) ${StrTok} $0 "This is, or is not, just an example" " ," "4" "0"
+                       (  ) () ^() [] ( ) ^(  ) () (     )
+                       0    1  23  4  5   67    8  9
+         $0 = "is"
+
+    =========================================================================
+    *                                                      ${StrTrimNewLines}
+    -------------------------------------------------------------------------
+    ResultVar String
+    =========================================================================
+    删除"String"末尾不必要的换行符。
+
+    参数：
+
+      ResultVar
+      返回结果的目标位置。
+
+      String
+      要在其中搜索末尾不必要换行符的字符串。
+
+    结果值 -> ResultVar：
+
+      移除了末尾不必要换行符的"String"。
+
+    示例：
+
+      ${StrTrimNewLines} $0 "$\r$\nThis is just an example$\r$\n$\r$\n"
+                            [_____________________________(_)(_)(_)(_)]
+
+      $0 = "$\r$\nThis is just an example"
+
+已包含和未包含的函数
+--------------------------------------------------
+
+已包含 11 个函数
+  它们在存档中不可用
+  它们是 LogicLib 格式的
+
+未包含 15 个函数
+  12 个因为有更好的函数而未包含
+    6 个因为有 AdvStrTok（此处称为 StrTok）而未包含
+      首个字符串部分函数
+      保存到变量函数
+      排序字符串（1、2 和 3）函数
+      StrTok 函数
+    2 个因为有 StrCase 而未包含
+      StrLower 函数
+      StrUpper 函数
+    2 个因为有 StrClb 而未包含
+      StrClbSet 函数
+      StrClbGet 函数
+    1 个因为有 NSISToIO 和 IOToNSIS 而未包含
+      路径中 / 转换为 // 函数
+    1 个因为有原始字符串替换函数（此处称为 StrRep）而未包含
+      另一个字符串替换函数
+  2 个因为不再有用而未包含
+    斜杠 <-> 反斜杠转换器函数
+    修剪函数
+  1 个因为有 bug 而未包含
+    数字到字符串转换器函数
+
+版本历史
+---------------
+
+1.09 - 2004年10月22日
+
+- 修复了涉及以下函数的堆栈问题：StrCase、StrRep、StrSort、StrTok。
+- 修复了 StrClb：当 "Action" = "<>" 时，句柄被错误地输出为文本。
+- 修复了 StrSort、StrStrAdv 文档示例。
+- 修复了 StrIOToNSIS、StrLoc、StrNSISToIO、StrRep、StrStr：有时
+  根本找不到"StrToSearch"。
+
+1.08 - 2004年10月12日
+
+- 将所有函数转换为 LogicLib 格式。
+- StrSort：完全重制，可能破坏旧脚本。详情请参阅文档。
+- StrTok："ResultPart"必须从 0 开始，可能破坏旧脚本。
+  详情请参阅文档。
+- 添加了定义：StrFunc_List、*_List 和 *_TypeList。
+- 修复了 StrStrAdv：变量 $R0-$R3 在调用前不能用于脚本。
+- StrRep：减少了一些变量。
+- 正确排列了文档中 StrSort 的顺序。
+
+1.07 - 2004年9月21日
+
+- 移除了 ${UnStrFunc} 命令。现在您只需包含卸载
+  函数命令如 ${UnStrStr} 即可被卸载函数
+  和区段支持。
+- 为 StrStrAdv 添加了区分大小写的比较选项。
+- StrCase 现在使用 System.dll，这使得大小写转换对所有
+  拉丁字母（例如 ê）有效。
+- 为 StrCase 添加了切换大小写和原始大小写。
+- 移除了 StrClbSet 和 StrClbGet，添加了 StrClb。
+- 压缩了头文件中最常见的操作。文件大小减小。
+
+1.06 - 2004年3月26日
+
+- 由于某些语言中复杂的数字处理，移除了 StrNumToStr。
+- 修复了当使用 $R5 变量时，StrCase 返回的字符串会附加旧字符串的 bug。
+
+1.05 - 2004年3月17日
+
+- 修复了 StrCase 的 bug，标题大小写未按预期工作。
+- 修复了 StrStrAdv 的 bug，之前的修复引入了另一个 bug，
+  当使用反向搜索且 "DisplayStrToSearch" 为 "0" 时字符串返回不正确。
+
+1.04 - 2004年3月7日
+
+- 添加了新的 StrCase，移除了 StrLower 和 StrUpper。
+- 在头文件和说明文件中按名称组织了命令。
+
+1.03 - 2004年2月12日
+
+- 为卸载区段和函数添加了命令支持。
+- 修复了使用 "StrLoc" 和 "StrTok" 后的变量切换问题。
+
+1.02 - 2004年2月7日
+
+- 修复了 StrLoc。
+- 修复了关于 StrLoc 的文档。"Direction" 实际上是 "OffsetDirection"。
+- 添加了我的新 AdvStrSort，并移除了旧版本。
+
+1.01 - 2004年2月5日
+
+- 修复了关于 StrSort 和 StrTok 的文档。
+- 修复了 StrTok 字符串部分的默认值。现在为 "L"。
+- 修复了 StrStrAdv：当字符串中有相同子字符串一个接一个的组合时，
+  搜索不正确。
+- 修复了 StrLoc：当字符串未找到时，不再返回任何值。
+
+1.00 - 2004年2月1日
+
+- 添加了文档。
+- 将头文件重命名为 "StrFunc.nsh"。
+- 添加了 1 个函数，StrLoc。
+- 修改了 StrStrAdv，移除了一些行。
+- 修复了 StrTok，2 个简单数字导致其每次循环。
+- 修复了头文件中的一些小问题。
+
+0.02 - 2004年1月24日
+
+- 完成了 StrFunc.nsh 文件。需要一些测试和说明文件。
+
+0.01 - 2004年1月22日
+
+- 用于测试想法的第一个版本...
+
+致谢
+-------
+
+  由 Diego Pedroso（又名 deguix）制作。
+
+函数致谢
+-----------------
+
+- 所有函数由 Diego Pedroso 以 LogicLib 格式制作。它们
+  基于 Amir Szekely、Dave Laundon、Hendri
+  Adriaens、Nik Medved、Joost Verburg、Stuart Welch、Ximon Eighteen、
+  "bigmac666" 和 "bluenet" 的函数。"bluenet" 版本的 StrIOToNSIS 和
+  StrNSISToIO 的 LogicLib 格式版本已被包含。
+
+许可证
+-------
+
+本头文件按"原样"提供，不提供任何明示或默示的
+担保。在任何情况下，作者均不对因使用本头文件而导致的
+任何损害承担责任。
+
+允许任何人为任何目的使用本头文件，包括商业应用，
+并可自由修改和重新分发，但须遵守以下限制：
+
+1. 不得歪曲本头文件的来源；
+   您不得声称您编写了原始头文件。
+   如果您在产品中使用本头文件，希望
+   在产品文档中致谢，但不是必须的。
+2. 修改后的版本必须明确标明，
+   不得歪曲为原始头文件。
+3. 不得从任何分发中删除或修改此声明。

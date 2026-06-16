@@ -1,0 +1,41 @@
+Splash.dll - 小巧（4KB）、简单的插件，用于在 NSIS 安装程序中
+显示启动画面。
+
+--- 2.0b0 版本更新 - 将破坏旧脚本 ---
+
+使用方法：
+
+创建启动画面的 .BMP 文件。
+（可选）创建要在启动画面显示时播放的 .WAV 文件。
+
+将以下行添加到您的 .NSI 文件中：
+
+Function .onInit
+  SetOutPath $TEMP
+  File /oname=spltmp.bmp "my_splash.bmp"
+
+; 可选
+; File /oname=spltmp.wav "my_splashsound.wav"
+
+  splash::show 1000 $TEMP\spltmp
+
+  Pop $0 ; 如果用户提前关闭了启动画面，$0 为 '1'；
+         ; 如果一切正常关闭，为 '0'；如果发生错误，为 '-1'。
+
+  Delete $TEMP\spltmp.bmp
+;  Delete $TEMP\spltmp.wav
+FunctionEnd
+
+注意：splash.exe 的第一个参数是显示启动画面的时长（毫秒），
+第二个参数是启动画面位图文件名（不含 .bmp 扩展名）。
+使用的 BMP 文件将是此参数.bmp，使用的波形文件（如果存在）
+将是此参数.wav。
+
+（如果您已有 .onInit 函数，请将上述内容放入其中）
+
+注意：如果用户提前关闭了启动画面，splash 的返回值为 1
+（从堆栈中弹出）
+
+-Justin
+
+由 Amir Szekely（kichik）转换为插件 DLL

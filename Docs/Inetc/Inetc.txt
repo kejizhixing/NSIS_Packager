@@ -1,0 +1,175 @@
+== 描述 ==
+
+用于文件下载和上传的互联网客户端插件。基于InetLoad插件。网络实现使用MS WinInet API，支持http/https和ftp协议。
+与NSISdl插件相比，该插件具有更好的代理支持。命令行可以包括几个URL/文件对进行传输。
+如果脚本中没有设置服务器或代理登录/密码，它会显示IE风格的身份验证对话框（静默模式除外）。
+插件支持3种“传输进行中”显示模式：
+
+# 旧的NSISdl风格 - 在INSTFILES页面上附加嵌入式进度条和文本；
+# POPUP对话框模式，带有详细信息；
+# BANNER模式，带有简单的弹出窗口。
+
+插件识别安装程序的静默模式，在这种情况下隐藏任何输出（此功能需要NSIS 2.03或更高版本）。
+程序实现了简单的重新获取功能 - 在短暂暂停后重新连接主机并从当前位置下载。
+虽然程序依赖于IE设置，但它会将当前IE模式更改为在线。
+NSISdl代码片段被用于在“旧风格”模式中显示进度条。
+对于ftp使用"host/path"表示相对于用户主目录的文件位置，
+使用"host//path"表示绝对路径。
+
+== 命令 ==
+
+插件DLL函数（入口点）：get, post, head, put
+
+=== get ===
+
+<highlight-nsis>inetc::get [/PROXY IP:PORT] [/USERNAME PROXY_LOGIN /PASSWORD PROXY_PASSWD]
+ [/NOPROXY] [/NOCANCEL] [/CONNECTTIMEOUT TO_SEC] [/RECEIVETIMEOUT TO_SEC] [/SILENT] [/WEAKSECURITY]
+ [/CAPTION TEXT] [/NOCOOKIES] [/RESUME RETRY_QUESTION] [/POPUP HOST_ALIAS | /BANNER TEXT] 
+ [/CANCELTEXT CANCEL_TEXT] [/QUESTION CANCEL_QUESTION] [/USERAGENT USER_AGENT_TEXT] 
+ [/HEADER HEADER_TEXT] [/TRANSLATE LANG_PARAMS] [/TOSTACK | /TOSTACKCONV]
+ URL1 local_file1 [URL2 local_file2 [...]] [/END]</highlight-nsis>
+
+如果成功，此调用返回“OK”字符串；如果失败，返回错误描述字符串（请参阅包含的InetLoad.cpp文件以获取完整的状态字符串集）。
+static TCHAR szStatus[][32] = {
+  TEXT("OK"),TEXT("Connecting"),TEXT("Downloading"),TEXT("Cancelled"),TEXT("Connecting"), //TEXT("Opening URL")),
+  TEXT("Reconnect Pause"),TEXT("Terminated"),TEXT("Dialog Error"),TEXT("Open Internet Error"),
+  TEXT("Open URL Error"),TEXT("Transfer Error"),TEXT("File Open Error"),TEXT("File Write Error"),TEXT("File Read Error"),
+  TEXT("Reget Error"),TEXT("Connection Error"),TEXT("OpenRequest Error"),TEXT("SendRequest Error"),
+  TEXT("URL Parts Error"),TEXT("File Not Found (404)"),TEXT("CreateThread Error"),TEXT("Proxy Error (407)"),
+  TEXT("Access Forbidden (403)"),TEXT("Not Allowed (405)"),TEXT("Request Error"),TEXT("Server Error"),
+  TEXT("Unauthorized (401)"),TEXT("FtpCreateDir failed (550)"),TEXT("Error FTP path (550)"),TEXT("Not Modified"), 
+  TEXT("Redirection")
+};
+static TCHAR szStatus[][32] = {
+  TEXT("确定"),TEXT("正在连接"),TEXT("正在下载"),TEXT("已取消"),TEXT("正在连接"), //TEXT("打开URL")),
+  TEXT("重新连接暂停"),TEXT("已终止"),TEXT("对话框错误"),TEXT("打开互联网错误"),
+  TEXT("打开URL错误"),TEXT("传输错误"),TEXT("文件打开错误"),TEXT("文件写入错误"),TEXT("文件读取错误"),
+  TEXT("重新获取错误"),TEXT("连接错误"),TEXT("打开请求错误"),TEXT("发送请求错误"),
+  TEXT("URL部分错误"),TEXT("文件未找到 (404)"),TEXT("创建线程错误"),TEXT("代理错误 (407)"),
+  TEXT("访问禁止 (403)"),TEXT("不允许 (405)"),TEXT("请求错误"),TEXT("服务器错误"),
+  TEXT("未授权 (401)"),TEXT("Ftp创建目录失败 (550)"),TEXT("FTP路径错误 (550)"),TEXT("未修改"), 
+  TEXT("重定向")
+};
+
+; /PROXY
+: 覆盖当前代理设置，在大多数情况下不需要。默认情况下将使用IE设置。
+
+; /USERNAME
+: 代理用户名（仅限http）。
+
+; /PASSWORD
+: 代理密码（仅限http）。对于服务器（http/ftp）认证，可以使用URL编码的名称和密码，
+: 例如<nowiki>http://username:password@nsis.sourceforge.net</nowiki>。
+
+; /NOPROXY
+: 禁用此连接的代理设置（如果有）。
+
+; /NOCANCEL
+: 防止用户中断下载（锁定Esc、Alt-F4、取消处理）。
+
+; /CONNECTTIMEOUT
+: 设置INTERNET_OPTION_CONNECT_TIMEOUT，秒，默认值 - IE当前参数值。
+
+; /RECEIVETIMEOUT
+: 设置INTERNET_OPTION_RECEIVE_TIMEOUT，秒，默认值 - IE当前参数值。
+
+; /SILENT
+: 关键字隐藏插件输出（包括弹出对话框和嵌入式进度条）。
+: 如果在脚本中定义了'SilentInstall silent'模式，则不需要（NSIS 2.03或更高版本）。
+
+; /WEAKSECURITY
+: 忽略未知和撤销的证书。
+
+; /RESUME
+: 在永久连接/传输错误的情况下，不是退出，而是首先显示带有“恢复下载”问题的消息框。
+: 适用于拨号连接和大文件 - 允许用户恢复连接并恢复下载。
+: 默认值是“您的互联网连接似乎已断开！\n请重新连接并点击重试以恢复下载...”。
+
+; /CAPTION
+: 为/BANNER模式定义标题文本，为/POPUP模式定义标题前缀（'-'左侧）和RESUME MessageBox的标题。
+: 如果未设置或为""，默认为“InetLoad插件”。
+
+; /POPUP
+: 此模式显示详细的下载对话框，而不是嵌入式进度条。也适用于.onInit函数（即不在Section中）。
+: 如果HOST_ALIAS不是""，文本将替换对话框中的URL - 这允许隐藏真实URL（包括密码）。
+
+; /BANNER
+: 显示简单的弹出对话框（MSI Banner模式）并设置对话框文本（使用$\n可达3行）。
+
+; /CANCELTEXT
+: NSISdl模式中取消按钮的文本。默认为NSIS对话框取消按钮文本（当前语言）。
+
+; /QUESTION
+: 如果用户尝试取消下载，可选MessageBox的文本。如果使用了/QUESTION ""，默认会替换为“您确定要停止下载吗？”。
+
+; /USERAGENT
+: UserAgent http请求头的值。默认为"NSIS_Inetc (Mozilla)"。
+
+; /HEADER
+: 添加或替换http请求头。常见的HEADER_TEXT格式为"header: value"。
+
+; /NOCOOKIES
+: 从http请求中移除cookies。
+
+; /TOSTACK
+: 将post/get/head响应输出到NSIS堆栈，而不是文件（为local_file1、local_file2等指定空字符串）。
+
+; /TOSTACKCONV
+: 在转换字符编码时将post/get/head响应输出到NSIS堆栈：
+: 对于Unicode插件构建，ASCII -> Unicode
+: 对于ASCII插件构建，Unicode -> ASCII
+
+; /END
+: 允许限制插件堆栈读取（可选，如果您在堆栈中存储了其他变量，则必须）。
+
+; /TRANSLATE
+: 允许在POPUP或"旧风格"（NSISdl）模式中翻译插件文本（参见Readme了解参数）。在BANNER模式中，文本也是可自定义的。
+
+=== post ===
+
+inetc::post TEXT2POST [/PROXY IP:PORT] [/USERNAME PROXY_LOGIN  /PASSWORD PROXY_PASSWD]
+ [/NOPROXY] [/NOCANCEL] [/CONNECTTIMEOUT TO_SEC]  [/RECEIVETIMEOUT TO_SEC] [/SILENT] [/WEAKSECURITY]
+ [/FILE] [/CAPTION TEXT] [/NOCOOKIES] [/POPUP HOST_ALIAS | /BANNER TEXT]
+ [/CANCELTEXT CANCEL_TEXT] [/USERAGENT USER_AGENT_TEXT] [/TRANSLATE LANG_PARAMS]
+ [/TOSTACK | /TOSTACKCONV]
+ URL1 local_file1 [URL2 local_file2 [...]] [/END]
+
+设置POST http模式并定义用于POST的文本字符串或文件名（仅限http）。禁用自动重新获取。未使用字符替换（%20等）。
+/FILE选项允许将TEXT2POST文件内容发送到服务器，此情况下请求中添加了额外的'Filename:'头。
+
+=== head ===
+
+与get相同，但仅请求http头。将原始头写入文件。
+
+=== put ===
+
+inetc::put [/PROXY IP:PORT] [/USERNAME PROXY_LOGIN /PASSWORD PROXY_PASSWD] [/NOPROXY] [/NOCANCEL]
+ [/CONNECTTIMEOUT TO_SEC] [/RECEIVETIMEOUT TO_SEC] [/SILENT] [/WEAKSECURITY] [/CAPTION TEXT]
+ [/POPUP HOST_ALIAS | /BANNER TEXT] [/CANCELTEXT CANCEL_TEXT] [/USERAGENT USER_AGENT_TEXT]
+ [/TRANSLATE LANG_PARAMS] [/NOCOOKIES]
+ URL1 local_file1 [URL2 local_file2 [...]] [/END]
+返回值和参数（如果适用）与前一个入口点相同。
+
+== 示例 ==
+
+inetc::put "http://dl.zvuki.ru/6306/mp3/12.mp3" "$EXEDIR\12.mp3" \
+"ftp://dl.zvuki.ru/6306/mp3/11.mp3" "$EXEDIR\11.mp3"
+Pop $0
+
+inetc::put /BANNER "Cameron Diaz上传进行中..." \
+"http://www.dreamgirlswallpaper.co.uk/fiveyearsonline/wallpaper/Cameron_Diaz/camerond09big.JPG" \
+"$EXEDIR\cd.jpg"
+  Pop $0
+  StrCmp $0 "OK" dlok
+  MessageBox MB_OK|MB_ICONEXCLAMATION "http上传错误，点击确定以中止安装" /SD IDOK
+  Abort
+dlok:
+
+; 以下属性也可以恢复安装程序窗口
+; BGGradient 000000 000080 FFFFFF
+
+== 致谢 ==
+
+非常感谢Backland提供了修复NSISdl模式崩溃的简单方法，添加了'center parent'功能，提供了一些不错的设计想法，并花了很多时间测试插件。
+v1.0.4.4 由 Stuart 'Afrow UK' Welch 制作
+v1.0.5.0..v1.0.5.2 由 anders_k 制作

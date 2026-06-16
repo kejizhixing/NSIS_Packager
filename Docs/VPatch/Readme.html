@@ -1,0 +1,289 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>VPatch 3</title>
+<style type="text/css">
+/*<![CDATA[*/
+:root { color-scheme: light dark; }
+html, body { font-family: Verdana, Arial, Helvetica, sans-serif; color: #050505; background-color: #fefefe; }
+html { font-size: 0.84em; }
+body { font-size: 1em; font-size: 1rem; }
+pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+h1 { font-size: 170%; }
+h2 { font-size: 150%; }
+h3 { font-size: 130%; }
+h4 { font-size: 120%; }
+h5 { font-size: 115%; }
+h6 { font-size: 110%; }
+
+body
+        {
+        padding:1.5em 0; margin:0;
+        font-family: Verdana, Arial, Helvetica, sans-serif;
+        font-weight: normal;
+        text-align: left;
+        }
+
+p, li { font-size: 1em; }
+table
+        {
+        margin: auto;
+        font-size: 1em;
+        }
+h1
+        {
+        font-size: 250%;
+        color: #333333;
+        font-weight: normal;
+        text-align: center;
+        }
+
+h2
+        {
+        font-size: 150%;
+        color: #7A7272;
+        font-weight: normal;
+        }
+
+h3
+        {
+        font-size: 130%;
+        font-weight: bold;
+        color: #303030;
+        }
+
+div
+        {
+        margin: 1.5em;
+        }
+
+a:link, a:visited, a:active { color: #294F75; text-decoration: none; }
+a:hover { color: #182634; text-decoration: underline; }
+
+.T tr:nth-child(odd) { background-color: #fafafa; }
+.T tr, .T td { border: 1px solid #f5f5f5; border-collapse: collapse; padding: 0.2em; }
+
+@media (prefers-color-scheme: dark) {
+html, body { color: #eeeeee; background-color: #161616; }
+h1, h2, h3, h4, h5, h5 { color: inherit; }
+a, a:link, a:visited, a:active { color: #4be; } a:hover { color: #6df; }
+.T tr:nth-child(odd) { background-color: #222222; }
+.T tr, .T td { border: 1px solid #202020; border-collapse: collapse; padding: 0.2em; }
+}
+
+/*]]>*/
+</style>
+</head>
+<body>
+  <h1>VPatch 3.1</h1>
+          <div>
+          <h2>简介</h2>
+          <div>
+          <p>VPatch 允许创建补丁文件以更新软件之前的版本。GenPat 工具生成补丁文件。
+            插件可以使用补丁来更新文件。使用补丁，您可以减少更新的下载大小，
+            因为补丁文件中只包含文件之间的差异。</p>
+          </div>
+          <h2>如何使用</h2>
+          <div>
+          <h3>生成补丁文件</h3>
+          <div>
+          <p>确保您拥有源文件（原始版本）和目标文件（要更新到的版本）。
+            例如，DATA.DTA（用户系统上当前的版本）和 DATA_20.DTA（此数据文件的 2.0 版本）。
+            现在调用命令行工具 GenPat.exe：</p>
+          <pre>GENPAT oldfile.txt newfile.txt patch.pat</pre>
+          <p>现在，补丁将被生成，这需要一些时间。</p>
+            <p>使用 GenPat 工具的 /B=(BlockSize) 参数（将其放在文件名之后），
+              您可以使用不同的块大小。较小的块大小可能产生较小的补丁，
+              但生成将花费更多时间（默认块大小为 64）。</p>
+            <p>如果您在使用此命令行工具时遇到问题，可以从 VPatch 官网下载
+              图形用户界面版本：
+              <a href="http://www.tibed.net/vpatch">http://www.tibed.net/vpatch</a>。</p>
+          </div>
+          <h3>在安装过程中更新文件</h3>
+          <div>
+          <p>使用 VPatch 插件通过补丁文件更新文件：</p>
+          <pre>vpatch::vpatchfile "patch.pat" "oldfile.txt" "temporary_newfile.txt"</pre>
+          <p>补丁操作的结果将被添加到堆栈中，可以是以下文本之一：</p>
+          <ul>
+            <li>OK</li>
+            <li>OK, new version already installed（OK，新版本已安装）</li>
+            <li>An error occurred while patching（补丁时发生错误）</li>
+            <li>Patch data is invalid or corrupt（补丁数据无效或损坏）</li>
+            <li>No suitable patches were found（未找到合适的补丁）</li>
+          </ul>
+            <p>查看 <a href="../../Examples/VPatch/example.nsi">example.nsi</a> 获取示例。
+              您应该检查堆栈字符串是否以 &quot;OK&quot; 开头，
+              因为这意味着补丁已成功，然后您可以将 &quot;temporary_newfile.txt&quot;
+              重命名为 &quot;oldfile.txt&quot; 以替换原始文件，如果需要的话。</p>
+          </div>
+          <h3>一个文件中的多个补丁</h3>
+          <div>
+          <p>GenPat 将补丁追加到您指定的文件中。如果补丁文件中已经存在
+            针对相同原始文件、具有相同 CRC/MD5 的补丁，则该补丁将被替换。
+            例如，如果您希望能够从版本 1 和 2 升级到版本 3，
+            您可以将 1 &gt; 3 和 2 &gt; 3 补丁放在一个文件中。</p>
+          <p>您也可以将不同文件的补丁放在一个补丁文件中，例如，
+            从文件 A 版本 1 到文件 A 版本 2 的补丁和从文件 B 版本 1 到文件 B 版本 2 的补丁。
+            只需使用相同的补丁文件多次调用插件即可。它会自动
+            选择合适的补丁（基于文件 CRC）。</p>
+          </div>
+          <h3>补丁生成器 (GenPat) 退出代码</h3>
+          <div>
+            <p>在版本 3 中，GenPat 可以返回以下退出代码（在 DOS 时期称为
+              错误级别）。GenPat 将根据补丁生成的成功与否返回
+              退出代码。以下是可能的退出代码列表：</p>
+            <table border="0" cellspacing="0" cellpadding="0" class="T">
+              <tr>
+                <td nowrap><b>退出代码</b></td>
+                <td><b>描述</b></td>
+              </tr>
+              <tr>
+                <td>0</td>
+                <td>成功</td>
+              </tr>
+              <tr>
+                <td>1</td>
+                <td>缺少参数</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>其他错误</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>源文件在指定的补丁文件中已有补丁（错误），
+                  使用 /R 开关覆盖</td>
+              </tr>
+            </table>
+            <p>当您通过 NSIS 脚本生成补丁文件时，这些退出代码可能很有用。</p>
+        </div>
+        </div>
+        </div>
+        <div>
+          <h2>源代码</h2>
+          <div>
+          <p>源代码可在原始软件包和 NSIS 的 SVN 仓库中找到。</p>
+
+          <h3>NSIS 插件 (C++)</h3>
+          <div>
+          <p>应用补丁的 NSIS 插件源代码可以在
+            Source\Plugin 文件夹中找到。</p>
+          </div>
+          <h3>补丁生成器 (C++)</h3>
+          <div>
+            <p>VPatch 最有趣的部分，实际的补丁生成算法，
+              可以在 Source\GenPat\PatchGenerator.cpp 中找到。
+              该文件的头部也包含了算法的简要说明。
+            </p>
+          </div>
+          <h3>用户界面 (Delphi)</h3>
+          <div>
+          <p>也包含了一个用户界面，您需要自己构建，
+            因为 GUI 可执行文件太大无法包含。除了
+            Borland Delphi 6 或更高版本（您可以使用免费提供的 Personal
+            版），您还需要安装 Mike Lischke 的 <a href="http://www.delphi-gems.com">VirtualTreeView</a> 组件。</p>
+          </div>
+          </div>
+          <h2>版本历史</h2>
+          <div>
+          <ul>
+            <li>3.1
+              <ul>
+                <li>GenPat 现在可在 POSIX 平台（MinGW/GCC）、Visual
+                  C++ 6 和 Borland C++ 上编译。</li>
+                <li>更多验证 GenPat 功能的测试用例。</li>
+              </ul>
+            </li>
+            <li>3.0
+              <ul>
+                <li><b>最终版</b>：更新了 GUI 和安装程序</li>
+                <li><b>RC8</b>：GenPat 现在将补丁替换标记为错误（例如，
+                  源文件与补丁文件中之前补丁的内容相同）。
+                  您可以使用 /R 开关特别允许。在源文件中添加了许可证。</li>
+                <li><b>RC7</b>：修复了 GenPat 中单个文件中多个补丁的关键 bug。
+                  修复了独立 EXE 运行时的严重 bug：进程永远保持运行。
+                  通过 Python 脚本包含了案例测试，以测试常见用法
+                  （并防止将来出现像 GenPat 中那样的 bug）。</li>
+                <li><b>RC6</b>：升级到非 beta 编译器。添加了 /A 开关
+                  来更改块匹配限制和 /O 来停用限制。
+                  更新了 GUI 以支持 /O 开关。</li>
+                <li><b>RC4a 到 RC5a</b>：输入块大小现在检查是否为 2 的幂
+                  并在不正确时修复。当补丁文件尚不存在时，
+                  不再忘记创建头部。当没有块时不再尝试分配
+                  内存。修复了内存泄漏。</li>
+                <li>目标文件日期现在保留在补丁中并在用户系统上还原。</li>
+                <li>现在使用 MD5 校验和代替 CRC32 校验和，除非
+                  文件中现有的补丁已经是 CRC32 模式。</li>
+                <li>补丁生成器 GenPat 已完全用 C++ 重写。
+                  它不再需要将整个文件保存在内存中，
+                  而是使用源文件大小的一定百分比的内存。
+                  百分比基于块大小，较大的块大小将减少内存使用。</li>
+                <li>所有运行时现在共享一个公共代码库，执行适当的错误
+                  检查，并且如果输入文件已经是最新的，不会留下文件。</li>
+                <li>Bug 修复：如果有许多内容相同的块
+                  在要补丁的文件中，补丁生成器算法不再
+                  降级为二次运行时间。</li>
+                <li>Bug 修复：命令行工具的文档不正确，
+                  运行时不会给出警告，导致补丁不工作
+                  （这不适用于 NSIS 补丁）。</li>
+              </ul>
+            </li>
+            <li>2.1
+              <ul>
+                <li>为 GenPat 添加了参数检查和错误处理。现在
+                  也返回退出代码以指示成功/失败（以及失败的原因）。
+                  与 2.0 最终版相比，此版本仅 GenPat 有变化。</li>
+                <li>Bug 修复：GenPat 在尝试将小于 64 字节的文件补丁到
+                  大于 64 字节的文件时，不再出现访问冲突。</li>
+              </ul>
+            </li>
+            <li>2.0 最终版
+              <ul>
+                <li>清理了补丁生成器的源代码，现在已包含在内
+                  （此代码用 Borland Delphi 6 编写，可与免费提供的
+                  Personal 版一起编译）。</li>
+              </ul>
+            </li>
+            <li>2.0 beta 2
+              <ul>
+                <li>补丁生成器使用全新算法：更快（最高提升 90%），
+                  同时使用更小的块大小（更高的压缩率）</li>
+                <li>创建了 NSIS 2 插件</li>
+                <li>适用于小文件</li>
+                <li>如果原始文件 CRC 相同，则替换文件中现有的补丁</li>
+              </ul>
+            </li>
+          </ul>
+          </div>
+          <h2>致谢</h2>
+          <div>
+          <p>由 Koen van de Sande 编写。<br>
+            C 插件最初由 Edgewize 编写，由 Koen van de Sande 更新。<br>
+            新文档和示例由 Joost Verburg 和 Koen van de Sande 编写。</p>
+          </div>
+          <h2>许可证</h2>
+          <div><pre>
+版权所有 (C) 2001-2005 Koen van de Sande / Van de Sande Productions
+
+本软件按"原样"提供，不提供任何明示或默示的
+担保。在任何情况下，作者均不对因使用本软件而导致的
+任何损害承担责任。
+
+允许任何人为任何目的使用本软件，包括商业应用，
+并可自由修改和重新分发，但须遵守以下限制：
+
+1. 不得歪曲本软件的来源；
+   您不得声称您编写了原始软件。
+   如果您在产品中使用本软件，希望
+   在产品文档中致谢，但不是必须的。
+2. 修改后的版本必须明确标明，
+   不得歪曲为原始软件。
+3. 不得从任何分发中删除或修改此声明。
+</pre></div>
+  </div>
+
+</body>
+</html>

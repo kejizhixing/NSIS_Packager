@@ -1,0 +1,144 @@
+DLL 版本 2.47 (2007/4/27)
+* Link 控件支持换行
+* 新增 HLine 和 VLine 控件
+
+DLL 版本 2.46 (2007/3/31)
+* 消息框使用安装程序名称
+
+DLL 版本 2.45 (2007/1/23)
+* 新增 FOCUS 标志，用于将焦点设置到第一个控件以外的控件
+
+DLL 版本 2.44 (2005/10/11)
+* 在 INI 文件中新增 HWND 和 HWND2 条目，避免正确控件 ID 的繁琐计算
+
+DLL 版本 2.43 (2005/10/4)
+* 修复 FileRequest 对工作目录的修改
+* 在 RTL 模式下添加 WS_EX_LEFTSCROLLBAR
+
+DLL 版本 2.42 (2005/1/21)
+* 为 BITMAP 字段新增 TRANSPARENT 标志（由 Chris Morgan 资助）
+
+DLL 版本 2.41 (2004/8/5)
+* 位图现在自动居中
+* 修复了从 InstallOptions 页面的离开函数中启用下一步按钮的 bug
+* 修复了一个罕见冻结问题
+
+DLL 版本 2.4 (2004/1/4)
+* 初始焦点在 "initDialog" 中设置，可以在调用 "show" 之前从 NSIS 中覆盖
+* 当初始焦点在 Text 字段时，InstallOptions 现在遵循标准 Windows 行为，选中文本
+* Label 和其他静态字段在离开对话框时不再将 State= 写入 INI 文件
+* NOTIFY 标志现在可用于 Link 字段（此时应省略 State）
+* 同样，State 现在可用于 Button 字段（行为与 Link 字段相同）
+* NOTIFY 标志现在也可用于 ListBox 和 DropList 字段，在选择更改时通知 NSIS
+* RIGHT 标志的含义在从右到左语言模式下现在反转
+* HSCROLL 和 VSCROLL 标志不再仅限于 Text 字段
+* 各种 Link 字段修复
+
+DLL 版本 2.3 (2003/12/4)
+* 新增控件类型 "Button"
+* 新增标志 "NOTIFY"
+* 为多行文本框新增标志 "NOWORDWRAP"
+* 大小缩减至 12KB
+* 更好的 RTL 支持
+
+DLL 版本 2.2 (2003/6/10)
+* 新增控件类型 LINK
+* \r\n 在多行编辑框中转换为换行符
+* 支持多行编辑框
+* DirRequest 和 FileRequest 中更好的 Tab 键顺序
+* 为文本框新增 READONLY 选项
+* 小型修复
+
+DLL 版本 2.1 (2003/3/15)
+* \r\n 在标签 Text 和 ValidateText 中都转换为换行符
+* 新的浏览对话框样式（现代风格）
+* 复选框和单选按钮的自动换行
+* XP 下编辑字段无难看的边框
+* 列表框的滚动条
+* 支持 SetStaticBkColor
+* DISABLED 的目录和文件请求字段现在也禁用浏览按钮
+* 标签不再有 STATE 值
+* 小型修复
+
+DLL 版本 2.0 (2003/1/4)
+* 支持自定义字体和 DPI 设置（Joost Verburg）
+* INI 文件现在应包含对话框单位，而非像素（Joost Verburg）
+* Bitmap 控件的 RESIZETOFIT 标志（Amir Szekely）
+* 新文档（Joost Verburg）
+* 新增 GROUP/NOTABSTOP/DISABLED 标志
+
+DLL 版本 1.7 beta (2002/11/2)
+* 新增 initDialog 和 show DLL 函数
+
+DLL 版本 1.6 beta (2002/9/30)
+* CancelConfirmIcon 变为 CancelConfirmFlags，现在可以接受其他常见的 MessageBox 标志
+
+DLL 版本 1.5 beta (2002/9/26)
+* 使关闭 [x] 按钮的行为与取消相同（感谢 brainsucker）
+
+DLL 版本 1.4 beta (2002/9/4)
+* 新增 Icon 和 Bitmap 控件（Amir Szekely）
+
+DLL 版本 1.3 beta (2002/8/15)
+* 新增 CancelShow（ORTIM）
+* 新增控件像素变换（ORTIM）
+
+DLL 版本 1.2 beta (2002/7/31)
+* 新增 CancelEnabled（ORTIM）
+* 新增 CancelConfirmCaption 和 CancelConfirmIcon（Amir Szekely）
+
+DLL 版本 1.1 beta (2002/7/22)
+* 字体现在从 NSIS 主窗口获取（Amir Szekely）
+
+DLL 版本 1.0 beta (2001/12/16)
+* 移至 DLL，不再需要 parentwnd ini 写入
+* 大量更改 - 不再完全兼容（参见源代码获取完整列表）
+* 移除了对静默安装程序的支持（旧版本似乎会弹出自己的对话框）
+
+版本 1.4 (2001/11/18)
+* 新增 Listbox 控件。
+* 新增 MULTISELECT 标志。
+* 使父窗口控件的 HWND 列表动态分配。这避免了当 NSIS 主窗口控件超过 150 个时崩溃。
+* DirRequest 控件的 TEXT 属性可用于指定初始目录。单击 DirRequest 控件的浏览按钮时自动选择当前目录。
+* 为 DirRequest 新增 ROOT 属性，可用于设置根目录（主要由 felfert 贡献）
+* 编辑控件现在自动滚动（感谢 felfert）
+* 修复了某些系统上窗口绘制不正确的问题（感谢 felfert）
+
+版本 1.3 (2001/11/3)
+* 去掉了对 RedrawWindow() 的调用，因为 NSIS 的 WS_CLIPCHILDREN 标志已不需要它。
+* 移除了几个缓冲区大小的硬编码限制
+* 新增 Checkbox 和 RadioButton 控件
+* 新增 RIGHT 和 CHECKED 标志
+
+版本 1.2.2 (2001/10/30)
+* 进一步缩减大小。进一步减小至 8KB。
+* 组合框的文本参数现在可用于指定初始值
+* 从 InvalidateRect() 改为 RedrawWindow() 以强制在浏览对话框后重绘
+* 在启动时将 NSIS 窗口标志设置为包含 WS_CLIPCHILDREN。否则控件无法正确绘制。
+
+版本 1.2.1 (2001/10/28)
+* Bug 修复。标题和确定按钮的 ControlID 被前两个控件重用。（感谢 Schultz）
+
+版本 1.2j (2001/10/28)
+* 从 44KB 到 8.5KB。哈哈。（Justin Frankel）
+
+版本 1.2 (2001/10/28)
+* 仍然 44KB
+* 新增 "FileRequest" 和 "DirRequest" 控件类型（感谢 Schultz）
+* 为字段新增 "MinLen"、"MaxLen" 和 "ValidateText" 属性
+* 新增 "Flags" 作为为控件指定附加参数的方式
+* 文档的一些更多更改
+* 清理了几处代码...仍在尝试使其更小
+
+版本 1.1 (2001/10/27)
+* 新增 "Title" 选项（感谢 Alex）
+* 移动了确定按钮，使其与 NSIS 主窗口上的按钮位置相同（感谢 Alex）
+* 按 "ENTER" 现在自动选择确定按钮（感谢 Alex）
+* 略微改进了文档
+
+版本 1.01 (2001/10/25)
+* 修复了 SetFocus 循环，使其在第一个控件后正确退出
+* 在文档中添加了许可证
+
+版本 1.0 (2001/10/25)
+* 勉强算是一个发行版

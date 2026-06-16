@@ -1,0 +1,46 @@
+版本 2，2002 年。
+
+1. 语法，支持内联输入
+2. Int64 完整支持（转换/运算/比较）
+3. 结构体支持
+4. 回调支持，包括多级回调
+5. 一些实用例程（Alloc、Free、Copy）
+6. CDecl 和 StdCall 调用约定
+
+版本 3，2003 年 3 月 22 日。
+
+1. 自定义消息框（带图标等）-> GetModuleHandle 和调用 FreeLibrary 时的 bug（sysfunc.nsh）
+2. GetFileSysTime -> SystemTimeToTzSpecificLocalTime 在 Win9x 上的 bug，
+   改用 FileTimeToLocalFileTime（sysfunc.nsh）
+3. 自动结构体大小（&l）不正确 bug，值实际上从未填入结构体
+   （奇怪 -> WinXP 不关心结构体大小成员，如 cbSize，而 Win98 关心...）（system.c）
+4. 更改了辅助堆栈分配行为 - 现在我们将 NSIS 提供给我们的堆栈中的 65KB
+   留给 NSIS 自身使用，其余部分用作我们调用的堆栈。（system.c）
+5. 辅助堆栈优化 - 当没有更多待处理的回调过程时 -
+   释放辅助堆栈指针。（system.c）
+6. PlaySound("", 0, 0) 在 Win9x 上播放默认 Windows 声音，因此改用
+   PlaySound(NULL, 0, 0) 以在启动画面后有效停止声音（sysfunc.nsh）。
+
+版本 4，2003 年 9 月 3 日。
+
+1. 修复了 Int64Op 中除零致命错误。
+2. 移除 bool 类型（改用 int）。
+3. 新增 GUID（g）和 LPWSTR（w）类型。
+4. 新增使用 t（字符串）、g（guid）和 w（Unicode 字符串）后的内存清理。
+5. 新增过程名称自动添加 A 字母。
+6. COM 优化：新增过程规范 "x->y"，其中 x 为接口指针，y 为虚函数表成员索引。
+   对于此类过程，接口指针自动作为第一个参数传递。
+
+版本 5，2003 年 9 月 11 日。
+
+1. u 标志 - 过程调用后卸载 DLL。
+2. 对汇编代码的一些更改以启用全程序优化。
+3. DLL 缩小 1KB。
+
+Bug 修复版本，2004 年 6 月 4 日
+
+1. 修复 System::Copy /SIZE（Kichik）。
+2. System::Copy 带目标自动分配现在将目标地址推入堆栈。
+3. 修复回调（Kichik 的技术很棒）。
+4. 修复过程调用部分重定义 bug，例如 #（由 Kichik 指出）。
+5. 修复回调处理期间内存保护的 bug（Kichik）。

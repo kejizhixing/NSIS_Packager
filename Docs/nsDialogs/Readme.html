@@ -1,0 +1,880 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>nsDialogs</title>
+<style type="text/css">
+:root { color-scheme: light dark; }
+html, body { font-family: Verdana, Arial, Helvetica, sans-serif; color: #050505; background-color: #fefefe; }
+html { font-size: 0.85em; }
+body { font-size: 1em; font-size: 1rem; }
+blockquote { margin: 0.75em; } .faq blockquote { margin-left: 0; }
+pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+span.inlcod i { padding: 0px 0.2em; color: #444444; font-size:95%; }
+code { margin-left: 1.2em; padding: 0.5em; background-color: #f0f0f0; display:inline-block; }
+blockquote pre { background-color: #fafafa; padding:0.5em; overflow: auto; }
+blockquote pre > b { color: #bb0000; }
+abbr { font-variant: none; cursor: help; }
+
+@media (prefers-color-scheme: dark) {
+html, body { color: #eeeeee; background-color: #161616; }
+span.inlcod i { color: #bbbbbb; }
+code { background-color: #202020; }
+blockquote pre { background-color: #222222; }
+blockquote pre > b { color: #eebbbb; }
+}
+</style>
+</head>
+<body>
+
+<h1>NSIS nsDialogs 插件</h1>
+<p><i>下一代用户界面设计</i></p>
+
+<h2>目录</h2>
+
+<ul>
+<li><a href="#intro">简介</a></li>
+<li>
+<a href="#step">逐步教程</a>
+<ul>
+<li><a href="#step-page">自定义页面</a></li>
+<li><a href="#step-add">添加控件</a></li>
+<li><a href="#step-state">控件状态</a></li>
+<li><a href="#step-notify">实时通知</a></li>
+<li><a href="#step-memory">内存</a></li>
+</ul>
+</li>
+<li>
+<a href="#ref">函数参考</a>
+<ul>
+<li><a href="#ref-create">Create</a></li>
+<li><a href="#ref-createcontrol">CreateControl</a></li>
+<li><a href="#ref-show">Show</a></li>
+<li><a href="#ref-selectfiledialog">SelectFileDialog</a></li>
+<li><a href="#ref-selectfolderdialog">SelectFolderDialog</a></li>
+<li><a href="#ref-setrtl">SetRTL</a></li>
+<li><a href="#ref-getuserdata">GetUserData</a></li>
+<li><a href="#ref-setuserdata">SetUserData</a></li>
+<li><a href="#ref-onback">OnBack</a></li>
+<li><a href="#ref-onchange">OnChange</a></li>
+<li><a href="#ref-onclick">OnClick</a></li>
+<li><a href="#ref-onnotify">OnNotify</a></li>
+<li><a href="#ref-createtimer">CreateTimer</a></li>
+<li><a href="#ref-killtimer">KillTimer</a></li>
+</ul>
+</li>
+<li>
+<a href="#mref">宏参考</a>
+<ul>
+<li><a href="#mref-create">NSD_Create*</a></li>
+<li><a href="#mref-onback">NSD_OnBack</a>, <a href="#mref-onchange">NSD_OnChange</a>, <a href="#mref-onclick">NSD_OnClick</a>, <a href="#mref-onnotify">NSD_OnNotify</a></li>
+<li><a href="#mref-setfocus">NSD_SetFocus</a></li>
+<li><a href="#mref-createtimer">NSD_CreateTimer</a>, <a href="#mref-killtimer">NSD_KillTimer</a></li>
+<li><a href="#mref-addstyle">NSD_AddStyle</a>, <a href="#mref-addexstyle">NSD_AddExStyle</a>, <a href="#mref-removestyle">NSD_RemoveStyle</a>, <a href="#mref-removeexstyle">NSD_RemoveExStyle</a></li>
+<li><a href="#mref-gettext">NSD_GetText</a>, <a href="#mref-settext">NSD_SetText</a></li>
+<li>Text, Password &amp; Number:
+<a href="#mref-settextlimit">NSD_Edit_SetTextLimit</a>,
+<a href="#mref-edsetro">NSD_Edit_SetReadOnly</a>,
+<a href="#mref-edsetcuebanner">NSD_Edit_SetCueBannerText</a>
+</li>
+<li>RichEdit:
+<a href="#mref-richsettextlimit">NSD_RichEd_SetTextLimit</a>,
+<a href="#mref-richseteventmask">NSD_RichEd_SetEventMask</a>,
+<a href="#mref-richsetbkclr">NSD_RichEd_SetCustomBackgroundColor</a>
+</li>
+<li>CheckBox &amp; RadioButton:
+<a href="#mref-getstate">NSD_GetState</a>,
+<a href="#mref-setstate">NSD_SetState</a>,
+<a href="#mref-check">NSD_Check</a>,
+<a href="#mref-uncheck">NSD_Uncheck</a>
+</li>
+<li>ComboBox &amp; DropList:
+<a href="#mref-cbaddstring">NSD_CB_AddString</a>,
+<a href="#mref-cbinsstring">NSD_CB_PrependString, NSD_CB_AppendString, NSD_CB_InsertString</a>,
+NSD_CB_DelString,
+NSD_CB_DelItem,
+NSD_CB_Clear,
+<a href="#mref-cbgetcount">NSD_CB_GetCount</a>,
+<a href="#mref-cbselectstring">NSD_CB_SelectString</a>, NSD_CB_SelectStringExact, NSD_CB_FindStringExact
+</li>
+<li>ListBox:
+<a href="#mref-lbaddstring">NSD_LB_AddString</a>,
+<a href="#mref-lbinsstring">NSD_LB_PrependString, NSD_LB_AppendString, NSD_LB_InsertString</a>,
+<a href="#mref-lbdelstring">NSD_LB_DelString</a>,
+<a href="#mref-lbdelitem">NSD_LB_DelItem</a>,
+<a href="#mref-lbclear">NSD_LB_Clear</a>,
+<a href="#mref-lbgetcount">NSD_LB_GetCount</a>,
+<a href="#mref-lbselectstring">NSD_LB_SelectString</a>,
+<a href="#mref-lbgetselection">NSD_LB_GetSelection</a>
+</li>
+<li>Animation:
+<a href="#mref-animopenfile">NSD_Anim_OpenFile</a>,
+<a href="#mref-animplay">NSD_Anim_Play</a>,
+<a href="#mref-animstop">NSD_Anim_Stop</a>
+</li>
+<li>HTrackBar &amp; VTrackBar:
+<a href="#mref-trackgetpos">NSD_TrackBar_GetPos</a>,
+<a href="#mref-tracksetpos">NSD_TrackBar_SetPos</a>,
+<a href="#mref-tracksetrmin">NSD_TrackBar_SetRangeMin</a>,
+<a href="#mref-tracksetrmax">NSD_TrackBar_SetRangeMax</a>,
+<a href="#mref-tracksetticfr">NSD_TrackBar_SetTicFreq</a>
+</li>
+<li>UpDown:
+<a href="#mref-udsetbuddy">NSD_UD_SetBuddy</a>,
+<a href="#mref-udgetpos">NSD_UD_GetPos</a>,
+<a href="#mref-udsetpos">NSD_UD_SetPos</a>,
+<a href="#mref-udsetpackedrange">NSD_UD_SetPackedRange</a>
+</li>
+<li>HotKey:
+<a href="#mref-hkgethk">NSD_HK_GetHotKey</a>, <a href="#mref-hksethk">NSD_HK_SetHotKey</a>
+</li>
+<li>DatePicker:
+<a href="#mref-dategetdatefields">NSD_Date_GetDateFields</a>
+</li>
+<li>Bitmap:
+<a href="#mref-setbitmap">NSD_SetBitmap</a>,
+<a href="#mref-setsbitmap">NSD_SetStretchedBitmap</a>,
+<a href="#mref-clearbitmap">NSD_ClearBitmap</a>,
+<a href="#mref-freebitmap">NSD_FreeBitmap</a>
+</li>
+<li>Icon:
+<a href="#mref-seticon">NSD_SetIcon</a>,
+<a href="#mref-seticonfrominstaller">NSD_SetIconFromInstaller</a>,
+<a href="#mref-clearicon">NSD_ClearIcon</a>,
+<a href="#mref-freeicon">NSD_FreeIcon</a>
+</li>
+</ul>
+</li>
+<li><a href="#faq">FAQ</a></li>
+</ul>
+
+<h2><a name="intro"></a>简介</h2>
+
+<p>nsDialogs 允许在安装程序中创建自定义页面。在内置页面的基础上，nsDialogs 可以创建带有任何类型控件的页面，以任意顺序和排列。它可以创建从带有一个标签的简单页面到响应用户操作的表单的所有内容。<a href="../Modern%20UI%202/Readme.html">Modern UI 2</a> 就是使用 nsDialogs 创建欢迎页面和完成页面的一个例子。</p>
+
+<p>nsDialogs 是一个 NSIS 插件，自版本 2.29 引入，作为 <a href="../InstallOptions/Readme.html">InstallOptions</a> 的替代品。nsDialogs 不使用 INI 文件，因此比 InstallOptions 快得多。与脚本的集成更紧密、更自然——创建控件使用插件函数，通知通过直接调用脚本中的函数完成。与 InstallOptions 不同，没有预定义的可用控件类型集合，通过提供对 Windows API 的更低层访问，可以创建每种类型的控件，页面可以更加可定制。</p>
+
+<p>使 nsDialogs 更灵活的同样特点也可能使它对没有 Win32 API 知识的用户来说更复杂。这通过创建预定义函数库来解决，这些函数在脚本中定义，允许创建和处理控件。这样，新手可以轻松获得灵活性，而高级用户仍然可以通过修改库或简单地避免使用它来访问<a href="http://msdn.microsoft.com/en-us/library/bb773169">核心功能</a>。</p>
+
+<h2><a name="step"></a>逐步教程</h2>
+
+<h3><a name="step-page"></a>自定义页面</h3>
+
+<p>在开始添加控件之前，您需要创建一个 nsDialogs 自定义页面。nsDialogs 页面只能在自定义页面的创建函数中创建，不能在区段或常规函数中创建。让我们创建一个基本脚本，其中包含一个空的 nsDialogs 页面作为骨架：</p>
+
+<blockquote><pre><b>!include LogicLib.nsh</b>
+
+Name nsDialogs
+OutFile nsDialogs.exe
+XPStyle on
+
+<b>
+Var Dialog
+
+Page custom nsDialogsPage</b>
+Page instfiles
+
+<b>Function nsDialogsPage
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+
+        nsDialogs::Show
+FunctionEnd</b>
+
+Section
+SectionEnd</pre></blockquote>
+<span class="inlcod">
+<p>第一次调用必须始终是 <i>nsDialogs::Create</i>。它将在页面中创建一个新对话框，并在堆栈上返回其 <i>HWND</i>。结果必须从堆栈中弹出以防止堆栈损坏。如果结果是 <i>error</i>，则无法创建对话框，必须中止页面！</p>
+<p><i>nsDialogs::Create</i> 接受一个参数。它有非常特定的功能，但为了本教程简单起见，它必须始终是 1018。</p>
+<p><i>HWND</i> 是一个唯一标识对话框的数字，可以与 <i>SendMessage</i>、<i>SetCtlColors</i> 和 Win32 API 函数一起使用。</p>
+<p>此时对话框尚未完全构建，您可以在显示之前对其进行修改。要完成并显示对话框，您必须调用 <i>nsDialogs::Show</i>。此函数在用户单击"下一步"、"后退"或"取消"之前不会返回。</p>
+</span>
+
+
+<h3><a name="step-add"></a>添加控件</h3>
+
+<span class="inlcod">
+<p>编译上一个脚本并运行它会得到一个空页面，这不是很有用。所以现在我们将添加一些控件。为此，我们将使用 nsDialogs.nsh 中的 <a href="#mref-create">${NSD_Create*}</a> 宏。每个宏接受 5 个参数 - x、y、width、height 和 text。每个宏还在堆栈上返回一个值，即新控件的 <i>HWND</i>。与对话框的 <i>HWND</i> 一样，它必须从堆栈中弹出并保存。</p>
+
+<p>宏接受的每个度量都可以使用三种单位类型之一 - 像素、对话框单位或对话框尺寸的百分比。它也可以是负数，表示应从末尾开始度量。要使用对话框单位，度量必须后缀字母 <i>u</i>。要使用百分比，度量必须后缀百分号 - <i>%</i>。任何其他后缀或无后缀表示像素。</p>
+
+<p>对话框单位允许创建在使用不同字体或 <abbr title="每英寸点数">DPI</abbr> 时能很好地缩放的对话框。其像素大小在运行时根据字体和 DPI 确定。例如，经典 NSIS 用户界面中的标准页面宽 266 对话框单位，高 130 对话框单位。Modern UI 中的页面宽 300 对话框单位，高 140 对话框单位。在不同的分辨率、使用不同的字体或 DPI 设置下，对话框在对话框单位上始终具有相同的大小，但像素大小不同。</p>
+</span>
+<blockquote><pre><b>!include nsDialogs.nsh</b>
+!include LogicLib.nsh
+
+Name nsDialogs
+OutFile nsDialogs.exe
+XPStyle on
+
+Var Dialog
+<b>Var Label
+Var Text</b>
+
+Page custom nsDialogsPage
+Page instfiles
+
+Function nsDialogsPage
+
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+<b>
+        ${NSD_CreateLabel} 0 0 100% 12u "Hello, welcome to nsDialogs!"
+        Pop $Label
+
+        ${NSD_CreateText} 0 13u 100% -13u "Type something here..."
+        Pop $Text
+</b>
+        nsDialogs::Show
+
+FunctionEnd
+
+Section
+SectionEnd</pre></blockquote>
+
+<p>可以使用 <a href="#mref-create">${NSD_Create*}</a> 创建的可用控件类型有：
+HLine、
+VLine、
+Label、
+Icon、
+Bitmap、
+BrowseButton、
+Link、
+Button、
+GroupBox、
+CheckBox、
+RadioButton（FirstRadioButton 和 AdditionalRadioButton）、
+Text、
+MLText、
+Password、
+Number、
+FileRequest、
+DirRequest、
+RichEdit、
+ComboBox、
+DropList、
+ListBox、
+SortedListBox、
+ProgressBar、
+Animation、
+HTrackBar、
+VTrackBar、
+UpDown、
+HotKey、
+DatePicker、
+IPAddress、
+NetAddress。
+</p>
+
+<h3><a name="step-state"></a>控件状态</h3>
+
+<span class="inlcod">
+<p>现在我们有一些用户可以交互的控件，是时候看看用户实际对它们做了什么。为此，我们首先为页面添加一个"离开回调函数"。在该函数中，我们将查询我们创建的文本控件的状态并将其显示给用户。为此，我们将使用 <a href="#mref-gettext">${NSD_GetText}</a> 宏。对于 RadioButton 和 CheckBox 控件，请使用 <a href="#mref-getstate">${NSD_GetState}</a> 宏。</p>
+
+<p>请注意，并非所有控件都支持 <a href="#mref-gettext">${NSD_GetText}</a>，有些控件需要使用 WinMessages.nsh 中定义的特定消息进行特殊处理。例如，ListBox 控件需要使用 <i>LB_GETCURSEL</i> 和 <i>LB_GETTEXT</i>。随着时间的推移，nsDialogs.nsh 中的宏库将填充越来越多的宏来处理更多这样的情况。</p>
+</span>
+<blockquote><pre>!include nsDialogs.nsh
+!include LogicLib.nsh
+
+Name nsDialogs
+OutFile nsDialogs.exe
+XPStyle on
+
+Var Dialog
+Var Label
+Var Text
+
+Page custom nsDialogsPage <b>nsDialogsPageLeave</b>
+Page instfiles
+
+Function nsDialogsPage
+
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+
+        ${NSD_CreateLabel} 0 0 100% 12u "Hello, welcome to nsDialogs!"
+        Pop $Label
+
+        ${NSD_CreateText} 0 13u 100% -13u "Type something here..."
+        Pop $Text
+
+        nsDialogs::Show
+
+FunctionEnd
+
+<b>Function nsDialogsPageLeave
+
+        ${NSD_GetText} $Text $0
+        MessageBox MB_OK "You typed:$\n$\n$0"
+
+FunctionEnd</b>
+
+Section
+SectionEnd</pre></blockquote>
+
+<h3><a name="step-notify"></a>实时通知</h3>
+
+<span class="inlcod">
+<p>nsDialogs 更令人兴奋的新功能之一是对对话框更改的回调函数通知。nsDialogs 可以调用脚本中定义的函数来响应用户操作，例如更改文本字段或单击按钮。要让 nsDialogs 通知我们事件，我们将使用 <a href="#mref-onclick">${NSD_OnClick}</a> 和 <a href="#mref-onchange">${NSD_OnChange}</a>。并非每个控件都支持这两种事件。例如，关于标签更改没有什么可通知的，只有点击。</p>
+
+<p>当回调函数被调用时，控件的 <i>HWND</i> 将在堆栈上等待，必须弹出以防止堆栈损坏。在这个简单的示例中，这不太有用。但在更大的脚本中，多个控件与同一个回调函数关联时，<i>HWND</i> 可以揭示哪个控件触发了事件。</p>
+
+<p>新示例将响应用户在文本框中输入 "hello"。</p>
+</span>
+<blockquote><pre>!include nsDialogs.nsh
+!include LogicLib.nsh
+
+Name nsDialogs
+OutFile nsDialogs.exe
+XPStyle on
+
+Var Dialog
+Var Label
+Var Text
+
+Page custom nsDialogsPage nsDialogsPageLeave
+Page instfiles
+
+Function nsDialogsPage
+
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+
+        ${NSD_CreateLabel} 0 0 100% 12u "Hello, welcome to nsDialogs!"
+        Pop $Label
+
+        ${NSD_CreateText} 0 13u 100% -13u "Type something here..."
+        Pop $Text
+        <b>${NSD_OnChange} $Text nsDialogsPageTextChange</b>
+
+        nsDialogs::Show
+
+FunctionEnd
+
+Function nsDialogsPageLeave
+
+        ${NSD_GetText} $Text $0
+        MessageBox MB_OK "You typed:$\n$\n$0"
+
+FunctionEnd
+
+<b>Function nsDialogsPageTextChange
+
+        Pop $1 # $1 == $ Text
+
+        ${NSD_GetText} $Text $0
+
+        ${If} $0 == "hello"
+
+                MessageBox MB_OK "right back at ya!"
+
+        ${EndIf}
+
+FunctionEnd</b>
+
+Section
+SectionEnd</pre></blockquote>
+
+<h3><a name="step-memory"></a>内存</h3>
+
+<p>到目前为止，我们有一个包含一些基本输入控件的页面。但是当用户转到下一页再回来时会发生什么？使用当前代码，用户的输入将不会被记住。为了记住，我们将使用已经存在的离开回调函数将用户的选择存储在变量中，并在下次创建控件时传递这些值。为了提供更好的示例，我们还将向页面添加一个复选框，并使用 <a href="#mref-getstate">${NSD_GetState}</a> 和 <a href="#mref-setstate">${NSD_SetState}</a> 来获取和设置其状态。</p>
+
+<p>为了清晰起见，我们将移除前一步中的一些通知。</p>
+
+<blockquote><pre>!include nsDialogs.nsh
+!include LogicLib.nsh
+
+Name nsDialogs
+OutFile nsDialogs.exe
+XPStyle on
+
+Var Dialog
+Var Label
+Var Text
+<b>Var Text_State
+Var Checkbox
+Var Checkbox_State</b>
+
+Page custom nsDialogsPage nsDialogsPageLeave
+<b>Page license</b>
+Page instfiles
+
+<b>Function .onInit
+
+        StrCpy $Text_State "Type something here..."
+
+FunctionEnd</b>
+
+Function nsDialogsPage
+
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+
+        ${NSD_CreateLabel} 0 0 100% 12u "Hello, welcome to nsDialogs!"
+        Pop $Label
+
+        ${NSD_CreateText} 0 13u 100% <b>12u $Text_State</b>
+        Pop $Text
+
+        <b>${NSD_CreateCheckbox} 0 30u 100% 10u "&amp;Something"
+        Pop $Checkbox
+
+        ${If} $Checkbox_State == ${BST_CHECKED}
+                ${NSD_Check} $Checkbox
+        ${EndIf}
+
+        # 上述 ${If} 的替代方法：
+        #${NSD_SetState} $Checkbox_State</b>
+
+        nsDialogs::Show
+
+FunctionEnd
+
+Function nsDialogsPageLeave
+
+        ${NSD_GetText} $Text <b>$Text_State</b>
+        <b>${NSD_GetState} $Checkbox $Checkbox_State</b>
+
+FunctionEnd
+
+Section
+SectionEnd</pre></blockquote>
+
+<h2><a name="ref"></a>函数参考</h2>
+
+<h3><a name="ref-create"></a>Create</h3>
+<p><code>nsDialogs::Create <i>rect</i></code></p>
+<p>创建一个新对话框。<i>rect</i> 指定要模仿其位置的控制标识符。通常应该是 1018，这是创建内置页面时模仿的控件。Modern UI 还有用于欢迎和完成页面的控件 1044。</p>
+<p>在堆栈上返回新对话框的 HWND 或 <i>error</i>。</p>
+
+<h3><a name="ref-createcontrol"></a>CreateControl</h3>
+<p><code>nsDialogs::CreateControl <i>class</i> <i>style</i> <i>extended_style</i> <i>x</i> <i>y</i> <i>width</i> <i>height</i> <i>text</i></code></p>
+<p>在当前对话框中创建一个新控件。必须存在一个对话框才能工作，因此必须在此函数之前调用 nsDialogs::Create。</p>
+<p>在堆栈上返回新控件的 HWND 或 <i>error</i>。</p>
+
+<h3><a name="ref-show"></a>Show</h3>
+<p><code>nsDialogs::Show</code></p>
+<p>显示页面。在完成 nsDialogs::Create、nsDialogs::CreateControl 和其他操作后调用此函数。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-selectfiledialog"></a>SelectFileDialog</h3>
+<p><code>nsDialogs::SelectFileDialog <i>mode</i> <i>initial_selection</i> <i>filter</i></code></p>
+<p>向用户显示文件选择对话框。如果 <i>mode</i> 设置为 <i>save</i>，显示文件保存对话框。如果 <i>mode</i> 设置为 <i>open</i>，显示文件打开对话框。
+<p><i>initial_selection</i> 可用于为用户提供默认要查找的文件和/或默认要查找的文件夹。如果 <i>initial_selection</i> 为空，则不会为用户提供默认文件名，对话框将从当前工作目录开始。如果 <i>initial_selection</i> 仅指定文件名，例如 "test.exe"，对话框将设置为在当前工作目录中查找名为 test.exe 的文件。如果 <i>initial_selection</i> 仅指定目录，例如 "C:\Program Files"，对话框将从提供的目录开始，不提供文件名。如果 <i>initial_selection</i> 指定目录和文件名，例如 "C:\Windows\System32\calc.exe"，对话框将设置为在 C:\Windows\System32 目录中查找名为 calc.exe 的文件。</p>
+<p><i>filter</i> 是由管道符分隔的可用文件过滤器对列表。过滤器对由显示字符串和 <a href="https://blogs.msdn.microsoft.com/jeremykuhne/2017/06/04/wildcards-in-windows/">DOS 风格的通配符模式</a>组成。如果传递空字符串，则使用默认值（<i>"所有文件|*.*"</i>）。</p>
+<p>在堆栈上返回选定的文件，如果用户取消操作则返回空字符串。</p>
+<blockquote><pre>
+nsDialogs::SelectFileDialog open "$DOCUMENTS\Config.ini" ".ini 文件|*.ini|所有文件|*.*"
+Pop $0
+StrCmp $0 "" ...
+</pre></blockquote>
+
+<h3><a name="ref-selectfolderdialog"></a>SelectFolderDialog</h3>
+<p><code>nsDialogs::SelectFolderDialog <i>title</i> <i>initial_selection</i></code></p>
+<p>向用户显示目录选择对话框。</p>
+<p>在堆栈上返回选定的目录，如果用户取消操作或发生错误则返回 "error"。</p>
+
+<h3><a name="ref-setrtl"></a>SetRTL</h3>
+<p><code>nsDialogs::SetRTL <i>rtl_setting</i></code></p>
+<p>设置从右到左模式的开或关。如果 <i>rtl_setting</i> 为 0，设置为关。如果 <i>rtl_setting</i> 为 1，设置为开。此函数必须在任何 nsDialogs::CreateControl 调用之前调用。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-getuserdata"></a>GetUserData</h3>
+<p><code>nsDialogs::GetUserData <i>control_HWND</i></code></p>
+<p>在堆栈上返回与控件关联的用户数据。使用 nsDialogs::SetUserData 设置此数据。</p>
+
+<h3><a name="ref-setuserdata"></a>SetUserData</h3>
+<p><code>nsDialogs::SetUserData <i>control_HWND</i> <i>data</i></code></p>
+<p>将 <i>data</i> 与控件关联。使用 nsDialogs::GetUserData 获取此数据。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-onback"></a>OnBack</h3>
+<p><code>nsDialogs::OnBack <i>function_address</i></code></p>
+<p>设置后退按钮的回调函数。当用户单击后退按钮时将调用此函数。在此函数中调用 Abort 可阻止用户返回上一页。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-onchange"></a>OnChange</h3>
+<p><code>nsDialogs::OnChange <i>control_HWND</i> <i>function_address</i></code></p>
+<p>为给定控件设置更改通知回调函数。每当控件更改时，函数将被调用，控件的 HWND 将在其堆栈上等待。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-onclick"></a>OnClick</h3>
+<p><code>nsDialogs::OnClick <i>control_HWND</i> <i>function_address</i></code></p>
+<p>为给定控件设置点击通知回调函数。每当控件被点击时，函数将被调用，控件的 HWND 将在其堆栈上等待。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-onnotify"></a>OnNotify</h3>
+<p><code>nsDialogs::OnNotify <i>control_HWND</i> <i>function_address</i></code></p>
+<p>为给定控件设置通知回调函数。每当控件收到 WM_NOTIFY 消息时，函数将被调用，控件的 HWND、通知代码和指向 NMHDR 结构的指针将在其堆栈上等待。使用 ${NSD_Return} 返回值。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-createtimer"></a>CreateTimer</h3>
+<p><code>nsDialogs::CreateTimer <i>function_address</i> <i>timer_interval</i></code></p>
+<p>设置一个定时器，以固定的时间间隔调用给定控件的回调函数。间隔时间以毫秒为单位指定。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h3><a name="ref-killtimer"></a>KillTimer</h3>
+<p><code>nsDialogs::KillTimer <i>function_address</i></code></p>
+<p>终止先前设置的定时器。</p>
+<p>使用 GetFunctionAddress 获取所需回调函数的地址。</p>
+<p>不返回任何内容。</p>
+
+<h2><a name="mref"></a>宏参考</h2>
+<p>nsDialogs.nsh 包含许多宏，可以使 nsDialogs 的使用更加容易。以下是每个宏的描述，包括用途、语法、输入和输出。</p>
+
+<h3><a name="mref-create"></a>NSD_Create*</h3>
+<p><code>${NSD_Create*} <i>x</i> <i>y</i> <i>width</i> <i>height</i> <i>text</i></code></p>
+<p>在当前对话框中创建一个新控件。必须存在一个对话框才能工作，因此必须在此函数之前调用 nsDialogs::Create。</p>
+<p>可用变体：</p>
+<ul>
+<li>${NSD_CreateHLine}</li>
+<li>${NSD_CreateVLine}</li>
+<li>${NSD_CreateLabel}</li>
+<li>${NSD_CreateIcon}</li>
+<li>${NSD_CreateBitmap}</li>
+<li>${NSD_CreateBrowseButton}</li>
+<li>${NSD_CreateLink}</li>
+<li>${NSD_CreateButton}</li>
+<li>${NSD_CreateGroupBox}</li>
+<li>${NSD_CreateCheckBox}</li>
+<li>${NSD_CreateRadioButton} <small>(${NSD_CreateFirstRadioButton} 和 ${NSD_CreateAdditionalRadioButton})</small></li>
+<li>${NSD_CreateText}</li>
+<li>${NSD_CreateMLText}</li>
+<li>${NSD_CreatePassword}</li>
+<li>${NSD_CreateNumber}</li>
+<li>${NSD_CreateFileRequest}</li>
+<li>${NSD_CreateDirRequest}</li>
+<li>${NSD_CreateRichEdit}</li>
+<li>${NSD_CreateComboBox}</li>
+<li>${NSD_CreateDropList}</li>
+<li>${NSD_CreateListBox}</li>
+<li>${NSD_CreateSortedListBox}</li>
+<li>${NSD_CreateProgressBar}</li>
+<li>${NSD_CreateAnimation}</li>
+<li>${NSD_CreateHTrackBar}</li>
+<li>${NSD_CreateVTrackBar}</li>
+<li>${NSD_CreateUpDown}</li>
+<li>${NSD_CreateHotKey}</li>
+<li>${NSD_CreateDatePicker} <small>（需要 <abbr title="Internet Explorer">IE</abbr> 3.1 和 <span class="inlcod"><i>${NSD_InitCommonControlsEx}</i></span>）</small></li>
+<li>${NSD_CreateIPAddress} <small>（需要 <abbr title="Internet Explorer">IE</abbr> 4 和 <span class="inlcod"><i>${NSD_InitCommonControl_IPAddress}</i></span>）</small></li>
+<li>${NSD_CreateNetAddress} <small>（需要 Vista 和 <span class="inlcod"><i>${NSD_InitCommonControl_NetAddress}</i></span>）</small></li>
+</ul>
+<p>在堆栈上返回新控件的 HWND 或 <i>error</i></p>
+
+<h3><a name="mref-onback"></a>NSD_OnBack</h3>
+<p><code>${NSD_OnBack} <i>function_name</i></code></p>
+<p>详情请参见 <a href="#ref-onback">OnBack</a>。</p>
+
+<h3><a name="mref-onchange"></a>NSD_OnChange</h3>
+<p><code>${NSD_OnChange} <i>control_HWND</i> <i>function_name</i></code></p>
+<p>详情请参见 <a href="#ref-onchange">OnChange</a>。</p>
+<p>使用示例请参见 <a href="#step-notify">实时通知</a>。</p>
+
+<h3><a name="mref-onclick"></a>NSD_OnClick</h3>
+<p><code>${NSD_OnClick} <i>control_HWND</i> <i>function_name</i></code></p>
+<p>详情请参见 <a href="#ref-onclick">OnClick</a>。</p>
+
+<h3><a name="mref-onnotify"></a>NSD_OnNotify</h3>
+<p><code>${NSD_OnNotify} <i>control_HWND</i> <i>function_name</i></code></p>
+<p>详情请参见 <a href="#ref-onnotify">OnNotify</a>。</p>
+
+<h3><a name="mref-return"></a>NSD_Return</h3>
+<p><code>${NSD_Return} <i>value</i></code></p>
+<p>用于从 OnNotify 回调向 Windows 返回值。</p>
+
+<h3><a name="mref-setfocus"></a>NSD_SetFocus</h3>
+<p><code>${NSD_SetFocus} <i>control_HWND</i></code></p>
+<p>将焦点设置到控件上。</p>
+
+<h3><a name="mref-createtimer"></a>NSD_CreateTimer</h3>
+<p><code>${NSD_CreateTimer} <i>function_name</i> <i>timer_interval</i></code></p>
+<p>详情请参见 <a href="#ref-createtimer">CreateTimer</a>。</p>
+
+<h3><a name="mref-killtimer"></a>NSD_KillTimer</h3>
+<p><code>${NSD_KillTimer} <i>function_name</i></code></p>
+<p>详情请参见 <a href="#ref-killtimer">KillTimer</a>。</p>
+
+<h3><a name="mref-addstyle"></a>NSD_AddStyle</h3>
+<p><code>${NSD_AddStyle} <i>control_HWND</i> <i>style</i></code></p>
+<p>向控件添加一个或多个窗口样式。多个样式应用管道符 `|' 分隔。</p>
+<p>有关共享和每个控件样式的描述，请参见 MSDN。</p>
+
+<h3><a name="mref-addexstyle"></a>NSD_AddExStyle</h3>
+<p><code>${NSD_AddExStyle} <i>control_HWND</i> <i>style</i></code></p>
+<p>向控件添加一个或多个扩展窗口样式。多个样式应用管道符 `|' 分隔。</p>
+<p>有关样式描述，请参见 <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ff700543">MSDN</a>。</p>
+
+<h3><a name="mref-removestyle"></a>NSD_RemoveStyle</h3>
+<p><code>${NSD_RemoveStyle} <i>control_HWND</i> <i>style</i></code></p>
+<p>从控件移除一个或多个窗口样式。</p>
+
+<h3><a name="mref-removeexstyle"></a>NSD_RemoveExStyle</h3>
+<p><code>${NSD_RemoveExStyle} <i>control_HWND</i> <i>style</i></code></p>
+<p>从控件移除一个或多个扩展窗口样式。</p>
+
+<h3><a name="mref-gettext"></a>NSD_GetText</h3>
+<p><code>${NSD_GetText} <i>control_HWND</i> <i>$output_variable</i></code></p>
+<p>检索控件的文本并将其存储到 <i>output_variable</i> 中。特别适用于文本控件。</p>
+<p>使用示例请参见 <a href="#step-state">控件状态</a>。</p>
+
+<h3><a name="mref-settext"></a>NSD_SetText</h3>
+<p><code>${NSD_SetText} <i>control_HWND</i> <i>text</i></code></p>
+<p>设置控件的文本。</p>
+
+<h3><a name="mref-settextlimit"></a>NSD_Edit_SetTextLimit</h3>
+<p><code>${NSD_Edit_SetTextLimit} <i>control_HWND</i> <i>limit</i></code></p>
+<p>设置文本控件的输入长度限制。</p>
+
+<h3><a name="mref-edsetro"></a>NSD_Edit_SetReadOnly</h3>
+<p><code>${NSD_Edit_SetReadOnly} <i>control_HWND</i> <i>readonly</i></code></p>
+<p>1 使文本控件只读，0 允许用户输入数据。</p>
+
+<h3><a name="mref-edsetcuebanner"></a>NSD_Edit_SetCueBannerText</h3>
+<p><code>${NSD_Edit_SetCueBannerText} <i>control_HWND</i> <i>displaywhenfocused</i> <i>text</i></code></p>
+<p>设置在控件为空时显示的文本提示。文本仅在 WinXP 及更高版本上可见。需要 <i>XPStyle on</i>。</p>
+
+<h3><a name="mref-richsettextlimit"></a>NSD_RichEd_SetTextLimit</h3>
+<p><code>${NSD_RichEd_SetTextLimit} <i>control_HWND</i> <i>limit</i></code></p>
+<p>设置输入长度限制。</p>
+
+<h3><a name="mref-richseteventmask"></a>NSD_RichEd_SetEventMask</h3>
+<p><code>${NSD_RichEd_SetEventMask} <i>control_HWND</i> <i>eventmask</i></code></p>
+
+<h3><a name="mref-richsetbkclr"></a>NSD_RichEd_SetCustomBackgroundColor</h3>
+<p><code>${NSD_RichEd_SetCustomBackgroundColor} <i>control_HWND</i> <i>COLORREF</i></code></p>
+
+<h3><a name="mref-getstate"></a>NSD_GetState</h3>
+<p><code>${NSD_GetState} <i>control_HWND</i> <i>$output_variable</i></code></p>
+<p>检索复选框或单选按钮控件的状态。可能的输出是 ${BST_CHECKED} 和 ${BST_UNCHECKED}。</p>
+<p>使用示例请参见 <a href="#step-memory">内存</a>。</p>
+
+<h3><a name="mref-setstate"></a>NSD_SetState</h3>
+<p><code>${NSD_SetState} <i>control_HWND</i> <i>state</i></code></p>
+<p>设置复选框或单选按钮控件的状态。<i>state</i> 的可能值是 ${BST_CHECKED} 和 ${BST_UNCHECKED}。</p>
+<p>使用示例请参见 <a href="#step-memory">内存</a>。</p>
+
+<h3><a name="mref-check"></a>NSD_Check</h3>
+<p><code>${NSD_Check} <i>control_HWND</i></code></p>
+<p>选中复选框或单选按钮控件。等同于使用 ${BST_CHECKED} 调用 ${NSD_SetState}。</p>
+
+<h3><a name="mref-uncheck"></a>NSD_Uncheck</h3>
+<p><code>${NSD_Uncheck} <i>control_HWND</i></code></p>
+<p>取消选中复选框或单选按钮控件。等同于使用 ${BST_UNCHECKED} 调用 ${NSD_SetState}。</p>
+<p>使用示例请参见 <a href="#step-memory">内存</a>。</p>
+
+<h3><a name="mref-cbaddstring"></a>NSD_CB_AddString</h3>
+<p><code>${NSD_CB_AddString} <i>combo_HWND</i> <i>string</i></code></p>
+<p>向组合框添加字符串。</p>
+
+<h3><a name="mref-cbinsstring"></a>NSD_CB_InsertString</h3>
+<p><code>${NSD_CB_InsertString} <i>combo_HWND</i> <i>index</i> <i>string</i></code></p>
+<p><code>${NSD_CB_PrependString} <i>combo_HWND</i> <i>string</i></code></p>
+<p><code>${NSD_CB_AppendString} <i>combo_HWND</i> <i>string</i></code></p>
+<p>在组合框的指定位置插入字符串。</p>
+
+<h3><a name="mref-cbselectstring"></a>NSD_CB_SelectString</h3>
+<p><code>${NSD_CB_SelectString} <i>combo_HWND</i> <i>string</i></code></p>
+<span class="inlcod">
+<p>选择以字符串中字符开头的项目。使用 <i>NSD_CB_SelectStringExact</i> 匹配完整字符串。</p>
+</span>
+
+<h3><a name="mref-cbgetcount">NSD_CB_GetCount</a></h3>
+<p><code>${NSD_CB_GetCount} <i>combo_HWND</i> <i>$output_variable</i></code></p>
+
+<h3><a name="mref-lbaddstring"></a>NSD_LB_AddString</h3>
+<p><code>${NSD_LB_AddString} <i>listbox_HWND</i> <i>string</i></code></p>
+<p>向列表框添加字符串。</p>
+
+<h3><a name="mref-lbinsstring"></a>NSD_LB_InsertString</h3>
+<p><code>${NSD_LB_InsertString} <i>listbox_HWND</i> <i>index</i> <i>string</i></code></p>
+<p><code>${NSD_LB_PrependString} <i>listbox_HWND</i> <i>string</i></code></p>
+<p><code>${NSD_LB_AppendString} <i>listbox_HWND</i> <i>string</i></code></p>
+<p>在列表框的指定位置插入字符串。</p>
+
+<h3><a name="mref-lbdelstring"></a>NSD_LB_DelString</h3>
+<p><code>${NSD_LB_DelString} <i>listbox_HWND</i> <i>string</i></code></p>
+<p>从列表框中删除字符串。</p>
+
+<h3><a name="mref-lbdelitem"></a>NSD_LB_DelItem</h3>
+<p><code>${NSD_LB_DelItem} <i>listbox_HWND</i> <i>itemindex</i></code></p>
+<p>从列表框中删除字符串。</p>
+
+<h3><a name="mref-lbclear">NSD_LB_Clear</a></h3>
+<p><code>${NSD_LB_Clear} <i>listbox_HWND</i></code></p>
+<p>从列表框中删除所有字符串。</p>
+
+<h3><a name="mref-lbgetcount">NSD_LB_GetCount</a></h3>
+<p><code>${NSD_LB_GetCount} <i>listbox_HWND</i> <i>$output_variable</i></code></p>
+<p>检索列表框中的字符串数量。</p>
+
+<h3><a name="mref-lbselectstring"></a>NSD_LB_SelectString</h3>
+<p><code>${NSD_LB_SelectString} <i>listbox_HWND</i> <i>string</i></code></p>
+<p>在列表框中选择一个字符串。</p>
+
+<h3><a name="mref-lbgetselection">NSD_LB_GetSelection</a></h3>
+<p><code>${NSD_LB_GetSelection} <i>listbox_HWND</i> <i>$output_variable</i></code></p>
+<p>检索列表框中选定的字符串。如果未选择字符串，返回空字符串。</p>
+
+<h3><a name="mref-animopenfile">NSD_Anim_OpenFile</a></h3>
+<p><code>${NSD_Anim_OpenFile} <i>anim_HWND</i> <i>avi_path</i></code></p>
+<p>打开指定的（无声）.AVI 影片剪辑。</p>
+
+<h3><a name="mref-animplay">NSD_Anim_Play</a></h3>
+<p><code>${NSD_Anim_Play} <i>anim_HWND</i></code></p>
+<p>反复播放影片剪辑。</p>
+
+<h3><a name="mref-animstop">NSD_Anim_Stop</a></h3>
+<p><code>${NSD_Anim_Stop} <i>anim_HWND</i></code></p>
+<p>停止播放。</p>
+
+<h3><a name="mref-trackgetpos">NSD_TrackBar_GetPos</a></h3>
+<p><code>${NSD_TrackBar_GetPos} <i>track_HWND</i> <i>$output</i></code></p>
+
+<h3><a name="mref-tracksetpos">NSD_TrackBar_SetPos</a></h3>
+<p><code>${NSD_TrackBar_SetPos} <i>track_HWND</i> <i>pos</i></code></p>
+
+<h3><a name="mref-tracksetrmin">NSD_TrackBar_SetRangeMin</a></h3>
+<p><code>${NSD_TrackBar_SetRangeMin} <i>track_HWND</i> <i>minpos</i></code></p>
+
+<h3><a name="mref-tracksetrmax">NSD_TrackBar_SetRangeMax</a></h3>
+<p><code>${NSD_TrackBar_SetRangeMax} <i>track_HWND</i> <i>maxpos</i></code></p>
+
+<h3><a name="mref-tracksetticfr">NSD_TrackBar_SetTicFreq</a></h3>
+<p><code>${NSD_TrackBar_SetTicFreq} <i>track_HWND</i> <i>frequency</i></code></p>
+<p>设置刻度标记的间隔频率。</p>
+
+<h3><a name="mref-udsetbuddy">NSD_UD_SetBuddy</a></h3>
+<p><code>${NSD_UD_SetBuddy} <i>ud_HWND</i> <i>buddy_HWND</i></code></p>
+
+<h3><a name="mref-udgetpos">NSD_UD_GetPos</a></h3>
+<p><code>${NSD_UD_GetPos} <i>ud_HWND</i> <i>$output</i></code></p>
+
+<h3><a name="mref-udsetpos">NSD_UD_SetPos</a></h3>
+<p><code>${NSD_UD_SetPos} <i>ud_HWND</i> <i>pos</i></code></p>
+
+<h3><a name="mref-udsetpackedrange">NSD_UD_SetPackedRange</a></h3>
+<p><code>${NSD_UD_SetPackedRange} <i>ud_HWND</i> <i>packedrange</i></code></p>
+<p>设置最小-最大范围。两个有符号 16 位数字打包为 32 位。</p>
+
+<h3><a name="mref-hkgethk">NSD_HK_GetHotKey</a></h3>
+<p><code>${NSD_HK_GetHotKey} <i>hk_HWND</i> <i>$output</i></code></p>
+<p>位 0..7 指定虚拟键码，位 8..15 指定 HOTKEYF 修饰符标志。</p>
+
+<h3><a name="mref-hksethk">NSD_HK_SetHotKey</a></h3>
+<p><code>${NSD_HK_SetHotKey} <i>hk_HWND</i> <i>packedhotkey</i></code></p>
+
+<h3><a name="mref-dategetdatefields">NSD_Date_GetDateFields</a></h3>
+<p><code>${NSD_Date_GetDateFields} <i>HWND</i></code></p>
+<p>在堆栈上返回月、日、年。</p>
+
+<h3><a name="mref-setbitmap"></a><a name="mref-setimage"></a>NSD_SetBitmap</h3>
+<p><code>${NSD_SetBitmap} <i>control_HWND</i> <i>image_path</i> <i>$output_variable</i></code></p>
+<p>从 <i>image_path</i> 加载位图并将其显示在由 <a href="#mref-create">${NSD_CreateBitmap}</a> 创建的 <i>control_HWND</i> 上。图像句柄存储在 <i>output_variable</i> 中，在不再需要时应使用 <a href="#mref-freebitmap">${NSD_FreeBitmap}</a> 释放。</p>
+<p>在调用此宏之前，图像必须已提取到用户计算机上。提取图像的一个好位置是 $PLUGINSDIR。</p>
+<blockquote><pre>!include nsDialogs.nsh
+
+Name nsDialogs
+OutFile nsDialogs.exe
+
+Page custom nsDialogsImage
+Page instfiles
+
+Var Dialog
+Var ImageCtrl
+Var BmpHandle
+
+Function .onInit
+        InitPluginsDir
+        File /oname=$PLUGINSDIR\image.bmp "${NSISDIR}\Contrib\Graphics\Header\nsis-r.bmp"
+FunctionEnd
+
+Function nsDialogsImage
+        nsDialogs::Create 1018
+        Pop $Dialog
+
+        ${If} $Dialog == error
+                Abort
+        ${EndIf}
+
+        ${NSD_CreateBitmap} 0 0 100% 100% ""
+        Pop $ImageCtrl
+        ${NSD_SetBitmap} $ImageCtrl $PLUGINSDIR\image.bmp $BmpHandle
+
+        nsDialogs::Show
+
+        ${NSD_FreeBitmap} $BmpHandle
+FunctionEnd
+
+Section
+SectionEnd</pre></blockquote>
+
+<h3><a name="mref-setsbitmap"></a><a name="mref-setsimage"></a>NSD_SetStretchedBitmap</h3>
+<p><code>${NSD_SetStretchedBitmap} <i>control_HWND</i> <i>image_path</i> <i>$output_variable</i></code></p>
+<p>像 <a href="#mref-setbitmap">${NSD_SetImage}</a> 一样加载并显示位图，但拉伸图像以填充控件。</p>
+
+<h3><a name="mref-clearbitmap"></a><a name="mref-clearimage"></a>NSD_ClearBitmap</h3>
+<p><code>${NSD_ClearBitmap} <i>control_HWND</i></code></p>
+<p>从图像控件中清除位图。</p>
+
+<h3><a name="mref-freebitmap"></a><a name="mref-freeimage"></a>NSD_FreeBitmap</h3>
+<p><code>${NSD_FreeImage} <i>image_handle</i></code></p>
+<p>释放先前使用 <a href="#mref-setbitmap">${NSD_SetImage}</a> 或 <a href="#mref-setsbitmap">${NSD_SetStretchedBitmap}</a> 加载的图像句柄。</p>
+
+<h3><a name="mref-seticon"></a>NSD_SetIcon</h3>
+<p><code>${NSD_SetIcon} <i>control_HWND</i> <i>image_path</i> <i>$output_variable</i></code></p>
+<p>与 <a href="#mref-setimage">${NSD_SetImage}</a> 相同，但用于在由 <a href="#mref-create">${NSD_CreateIcon}</a> 创建的控件中加载和设置图标。图像句柄存储在 <i>output_variable</i> 中，在不再需要时应使用 <a href="#mref-freeicon">${NSD_FreeIcon}</a> 释放。</p>
+
+<h3><a name="mref-seticonfrominstaller"></a>NSD_SetIconFromInstaller</h3>
+<p><code>${NSD_SetIconFromInstaller} <i>control_HWND</i> <i>$output_variable</i></code></p>
+<p>加载安装程序中使用的图标并将其显示在由 <a href="#mref-create">${NSD_CreateIcon}</a> 创建的 <i>control_HWND</i> 上。图像句柄存储在 <i>output_variable</i> 中，在不再需要时应使用 <a href="#mref-freeicon">${NSD_FreeIcon}</a> 释放。</p>
+
+<h3><a name="mref-clearicon"></a>NSD_ClearIcon</h3>
+<p><code>${NSD_ClearIcon} <i>control_HWND</i></code></p>
+<p>从控件中清除图标。</p>
+
+<h3><a name="mref-freeicon"></a>NSD_FreeIcon</h3>
+<p><code>${NSD_FreeIcon} <i>icon_handle</i></code></p>
+<p>释放先前使用 <a href="#mref-seticon">${NSD_SetIcon}</a> 或 <a href="#mref-seticonfrominstaller">${NSD_SetIconFromInstaller}</a> 加载的图标句柄。</p>
+
+
+<h2><a name="faq"></a>FAQ</h2>
+<div class="faq">
+<ul>
+<li>
+<b>问：</b>nsDialogs 能处理 InstallOptions INI 文件吗？
+<blockquote>
+<p><b>答：</b>nsDialogs.nsh 包含一个名为 <i>CreateDialogFromINI</i> 的函数，可以从 INI 文件创建 nsDialogs 对话框。它可以处理 InstallOptions 支持的每种控件类型，但不处理标志或通知。<i>Examples\nsDialogs\InstallOptions.nsi</i> 展示了此函数的使用示例。</p>
+</blockquote>
+</li>
+</ul>
+</div>
+
+</body>
+</html>

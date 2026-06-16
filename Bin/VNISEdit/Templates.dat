@@ -1,0 +1,162 @@
+grad1
+=BGGradient 0000FF 000000 FFFFFF
+grad2
+=BGGradient 8080FF 000000 FFFFFF
+msgbox1
+=MessageBox MB_OK "|"
+msgbox2
+=MessageBox MB_ICONINFORMATION|MB_OK "|"
+msgbox3
+=MessageBox MB_ICONQUESTION|MB_YESNO "|"
+sec
+=Section ""
+=  |
+=SectionEnd
+func
+=Function
+=  |
+=FunctionEnd
+md5dll
+=  md5dll::GetMD5File "|"
+=  Pop $1
+=  StrCmp $1 ""
+注销电脑
+=ExecCmd::exec "shutdown -f"
+删除程序本身
+=  SelfDel::del
+开机批处理
+=!include "MUI.nsh"
+=
+=!insertmacro MUI_LANGUAGE "SimpChinese"
+=  VIProductVersion "1.0.0.0" ;版本号
+=  VIAddVersionKey /LANG=2052 "ProductName" "开机批处理" ;文件描述
+=  VIAddVersionKey /LANG=2052 "Comments" "开机批处理"   ;备注
+=  VIAddVersionKey /LANG=2052 "CompanyName" "开机批处理"
+=  VIAddVersionKey /LANG=2052 "LegalCopyright" "(C) xxxxx ALL Rights Reservrd."  ;版权
+=  VIAddVersionKey /LANG=2052 "FileDescription" "开机批处理" ;产品名称
+=  VIAddVersionKey /LANG=2052 "FileVersion" "1.0.0.0"  ;文件版本
+=  VIAddVersionKey /LANG=2052  "ProductVersion" "1.0.0.0" ;产品版本
+=  VIAddVersionKey /LANG=2052 "OriginalFilename" "开机批处理.exe" ;源文件名
+=
+=OutFile "开机批处理.exe"
+=;程序图标跟脚本在同一目录|
+=;Icon se.ico
+=SilentInstall silent
+=BrandingText "xxxx"
+=Caption "xxxxx"
+=
+=Section "开机批处理" SEC01
+=	;注销电脑
+=	;ExecCmd::exec "shutdown -f"
+=	;重启电脑
+=	;ExecCmd::exec "shutdown -r -t 00"
+=	;关闭进程实例
+=        ;ExecCmd::exec "taskkill /f /im rzxsurename.exe /T"
+=	;删除文件实例
+=	;Delete "D:\JifeiServer\barserver\rzxsurename.exe"
+=	;执行程序实例
+=	;Exec "D:\JifeiServer\barserver\rzxsurename.exe"
+=	;执行程序等待退出实例
+=	;Execwait "D:\JifeiServer\barserver\rzxsurename.exe"
+=SectionEnd
+最简单模板
+=Name "${PRODUCT_NAME}"
+=
+=  !define PRODUCT_NAME "程序名"
+=
+=OutFile "${PRODUCT_NAME}.exe"
+=;定义程序图标
+=;Icon 图标.ico
+=SilentInstall silent
+=BrandingText "东莞顺艺网络专用"
+=Caption "东莞顺艺网络"
+=
+=Section "${PRODUCT_NAME}" Se1
+=   |
+=SectionEnd
+禁止多开
+=;程序互斥 禁止程序多开
+=Function .onInit
+=System::Call 'kernel32::CreateMutexA(i 0, i 0, t "SESETUP") i .r1 ?e'
+= Pop $R0
+= StrCmp $R0 0 +3
+=   Abort
+=FunctionEnd
+下载模板
+=Name "${PRODUCT_NAME}"
+=
+=  !define PRODUCT_NAME "|"
+=
+=OutFile "${PRODUCT_NAME}下载安装.exe"
+=  !include "MUI2.nsh"
+=  !define MUI_PAGE_CUSTOMFUNCTION_PRE 'CopyFiles'
+=  !define MUI_PAGE_CUSTOMFUNCTION_SHOW MyInstFiles
+=  !insertmacro MUI_PAGE_INSTFILES
+=  !insertmacro MUI_LANGUAGE "SimpChinese"
+=
+=  VIProductVersion "1.0.0.0" ;版本号
+=  VIAddVersionKey /LANG=2052 "ProductName" "顺艺${PRODUCT_NAME}部署程序" ;文件描述
+=  VIAddVersionKey /LANG=2052 "Comments" "顺艺科技"   ;备注
+=  VIAddVersionKey /LANG=2052 "CompanyName" "www.jywangluo.cn"
+=  VIAddVersionKey /LANG=2052 "LegalCopyright" "版权所有 (C)  顺艺科技"  ;版权
+=  VIAddVersionKey /LANG=2052 "FileDescription" "顺艺${PRODUCT_NAME}部署程序" ;产品名称
+=  VIAddVersionKey /LANG=2052 "FileVersion" "1.0.0.0"  ;文件版本
+=  VIAddVersionKey /LANG=2052  "ProductVersion" "1.0.0.0" ;产品版本
+=  VIAddVersionKey /LANG=2052 "OriginalFilename" "${PRODUCT_NAME}setup.exe" ;源文件名
+=
+=Icon ${PRODUCT_NAME}.ico
+=ShowInstDetails nevershow
+=AutoCloseWindow true
+=BrandingText "东莞顺艺网络专用"
+=Caption "东莞顺艺网络"
+=
+=Section "update" update
+=	SetDetailsPrint textonly
+=	DetailPrint "正在下载${PRODUCT_NAME}最新文件请稍后...."
+=	setDetailsPrint listonly
+=  NScurl::http GET "http://down.jywangluo.cn:88/工具软件/Notepad--.exe" "$PLUGINSDIR\Notepad--.exe"
+=  SetDetailsPrint textonly
+=	DetailPrint "正在安装${PRODUCT_NAME}请稍后...."
+=	setDetailsPrint listonly
+=	Execwait "$PLUGINSDIR\Notepad--.exe /verysilent /suppressmsgboxes"
+=SectionEnd
+=
+=
+=Function MyInstFiles
+=   GetDlgItem $0 $HWNDPARENT 1 ;下一步
+=   ShowWindow $0 ${SW_HIDE}
+=   GetDlgItem $0 $HWNDPARENT 2 ;取消
+=   ShowWindow $0 ${SW_HIDE}
+=   GetDlgItem $1 $HWNDPARENT 3 ;上一步
+=   ShowWindow $1 ${SW_HIDE}
+=   GetDlgItem $0 $HWNDPARENT 1037
+=   SendMessage $0 ${WM_SETTEXT} 0 "STR: "
+=   GetDlgItem $0 $HWNDPARENT 1038
+=   SendMessage $0 ${WM_SETTEXT} 0 "STR:东莞顺艺网络更新程序正在下载最新文件，请稍候...."
+=FunctionEnd
+=
+=Function 'CopyFiles'
+=GetDlgItem $R0 $HWNDPARENT 1
+= System::Call 'user32::GetWindowLong(i $hwndparent,i -16)i.r0'
+=  intop $1 0x80000 ~
+=  intop $0 $0 & $1
+= System::Call 'user32::SetWindowLong(i $hwndparent,i -16,i $0)i'
+=FunctionEnd
+版本信息
+=  !include "MUI2.nsh"
+=
+=  !insertmacro MUI_LANGUAGE "SimpChinese"
+=
+=  VIProductVersion "1.0.0.0" ;版本号
+=  VIAddVersionKey /LANG=2052 "ProductName" "顺艺${PRODUCT_NAME}程序" ;文件描述
+=  VIAddVersionKey /LANG=2052 "Comments" "顺艺科技"   ;备注
+=  VIAddVersionKey /LANG=2052 "CompanyName" "www.jywangluo.cn"
+=  VIAddVersionKey /LANG=2052 "LegalCopyright" "版权所有 (C)  顺艺科技"  ;版权
+=  VIAddVersionKey /LANG=2052 "FileDescription" "顺艺${PRODUCT_NAME}程序" ;产品名称
+=  VIAddVersionKey /LANG=2052 "FileVersion" "1.0.0.0"  ;文件版本
+=  VIAddVersionKey /LANG=2052  "ProductVersion" "1.0.0.0" ;产品版本
+=  VIAddVersionKey /LANG=2052 "OriginalFilename" "${PRODUCT_NAME}setup.exe" ;源文件名
+=  
+=  
+7Z解压
+=Nsis7z::ExtractWithDetails "$PLUGINSDIR\|.7z" "文件解压进度 %s..."

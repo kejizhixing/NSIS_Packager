@@ -1,0 +1,898 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>System 插件 (NSIS)</title>
+<style type="text/css">
+:root { color-scheme: light dark; }
+html, body { font-family: Verdana, Arial, Helvetica, sans-serif; color: #050505; background-color: #fefefe; }
+html { font-size: 0.84em; }
+body { font-size: 1em; font-size: 1rem; }
+pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+h1 { font-size: 170%; }
+h2 { font-size: 150%; }
+h3 { font-size: 130%; }
+h4 { font-size: 120%; }
+h5 { font-size: 115%; }
+h6 { font-size: 110%; }
+blockquote { margin:0; padding:0; margin-left: 0.5em; }
+blockquote pre { background-color: #fefefe; }
+
+@media (prefers-color-scheme: dark) {
+html, body { color: #eeeeee; background-color: #161616; }
+blockquote pre { background-color: #202020; }
+}
+</style>
+</head>
+<body>
+<h1>NSIS System 插件</h1>
+<p>
+<i>版权所有 &copy; 2002 brainsucker (Nik Medved)</i><br><i>版权所有 &copy; 2002-2026 NSIS 贡献者</i>
+</p>
+
+<h2>目录</h2>
+
+<ul>
+<li><a href="#intro">简介</a></li>
+<li>
+<a href="#funcs">可用函数</a>
+<ul>
+<li><a href="#memfuncs">内存相关函数</a></li>
+<li><a href="#callfuncs">调用函数</a></li>
+<li><a href="#64bitfuncs">64 位函数</a></li>
+</ul>
+</li>
+<li><a href="#faq">FAQ</a></li>
+</ul>
+
+<h2><a name="intro"></a>简介</h2>
+
+<p>System 插件使开发者能够调用任何 DLL 导出的任何函数。例如，您可以使用它调用 <a href="https://msdn.microsoft.com/en-us/library/aa364975">GetLogicalDriveStrings</a> 来获取用户计算机上可用驱动器的列表。</p>
+
+<p>System 插件还允许开发者分配、释放和复制内存；与 COM 对象交互以及对 64 位整数执行数学运算。</p>
+
+<p>强烈建议具备编程知识以更好地理解 System 插件。</p>
+
+<h4>来自 Wiki 的使用示例</h4>
+
+<ul>
+<li><a href="https://nsis.sourceforge.io/wiki/Get_Local_Time">获取本地时间</a></li>
+<li><a href="https://nsis.sourceforge.io/wiki/Registering_a_Palm_Com_Conduit">向 Palm HotSync 注册管道</a></li>
+<li><a href="https://nsis.sourceforge.io/wiki/Determining_free_memory_using_the_System_plugin">获取空闲内存</a></li>
+<li><a href="https://nsis.sourceforge.io/wiki/REG_MULTI_SZ_Reader">读取 REG_MULTI_SZ</a></li>
+<li><a href="https://nsis.sourceforge.io/wiki/Get_Disk_Volume_Serial_Number">获取磁盘序列号</a></li>
+<li><i><a href="https://nsis.sourceforge.io/Special:Search?search=System%3A%3ACall">搜索全部...</a></i></li>
+</ul>
+
+<h2><a name="funcs"></a>可用函数</h2>
+
+<h3><a name="memfuncs"></a>内存相关函数</h3>
+
+<div>
+<ul>
+
+<li>
+<b>Alloc</b> <i>SIZE</i>
+<blockquote>
+<p>分配 <i>SIZE</i> 字节并在堆栈上返回内存地址。</p>
+<h4>使用示例</h4>
+<blockquote><pre>
+System::<b>Alloc</b> 64
+Pop $0
+DetailPrint "已在 $0 分配 64 字节"
+System::Free $0
+</pre></blockquote>
+</blockquote>
+</li>
+<li>
+<b>StrAlloc</b> <i>SIZE</i>
+<blockquote>
+<p>为 <i>SIZE</i> 个 <b>TCHAR</b> 分配字符串缓冲区，并在堆栈上返回内存地址。如果您想编写一个同时适用于 ANSI 和 Unicode NSIS 的 NSI 脚本，这非常有用。</p>
+<h4>使用示例</h4>
+<blockquote><pre>
+System::<b>StrAlloc</b> 64 ; 用于 63 个字符和 \0 终止符的字符串缓冲区。
+Pop $0
+DetailPrint "已在 $0 分配用于 64 个字符的字符串缓冲区"
+System::Free $0
+</pre></blockquote>
+</blockquote>
+</li>
+<li>
+<b>Copy</b> [/<i>SIZE</i>] <i>DESTINATION</i> <i>SOURCE</i>
+<blockquote>
+<p>将 <i>SIZE</i> 字节从 <i>SOURCE</i> 复制到 <i>DESTINATION</i>。如果未指定 <i>SIZE</i>，将使用 GlobalSize 查询 <i>SOURCE</i> 的大小。这意味着如果您没有使用 System::Alloc、System::Call 或 GlobalAlloc 分配 <i>SOURCE</i>，则必须指定 <i>SIZE</i>。如果 <i>DESTINATION</i> 为零，它将被分配，其地址将被推入堆栈。</p>
+<h4>使用示例</h4>
+<blockquote><pre>
+# 分配缓冲区并在其中放入 'test string' 和一个整数
+System::Call "*(&amp;t1024 'test string', i 5) p .s"
+Pop $0
+# 复制到自动创建的缓冲区
+System::<b>Copy</b> 0 $0
+Pop $1
+# 获取 $1 缓冲区中的字符串和整数
+System::Call "*$1(&amp;t1024 .r2, i .r3)"
+# 释放缓冲区
+System::Free $1
+# 打印结果
+DetailPrint $2
+DetailPrint $3
+# 复制到我们自己的缓冲区
+System::Alloc 1028
+Pop $1
+System::<b>Copy</b> $1 $0
+# 获取 $1 缓冲区中的字符串和整数
+System::Call "*$1(&amp;t1024 .r2, i .r3)"
+# 释放
+System::Free $0
+System::Free $1
+# 打印结果
+DetailPrint $2
+DetailPrint $3
+</pre></blockquote>
+</blockquote>
+
+</li>
+
+<li>
+<b>Free</b> <i>ADDRESS</i>
+<blockquote>
+<p>释放 <i>ADDRESS</i>。</p>
+<h4>使用示例</h4>
+<blockquote><pre>
+System::Alloc 64
+Pop $0
+DetailPrint "已在 $0 分配 64 字节"
+System::<b>Free</b> $0
+</pre></blockquote>
+</blockquote>
+</li>
+
+<li>
+<b>Store</b> "<i>OPERATION</i> [<i>OPERATION</i> [<i>OPERATION</i> ...]]"
+<blockquote>
+<p>执行堆栈操作。操作可以是从 NSIS 堆栈推入或弹出一个寄存器，或者从 System 的私有堆栈推入或弹出所有寄存器（$0-$9 和 $R0-$R9）。操作可以用任何字符分隔。</p>
+<h4>可用操作</h4>
+<ul>
+<li>要推入 $<i>#</i>，使用 p<i>#</i>，其中 <i>#</i> 是 0 到 9 的数字。</li>
+<li>要弹出 $<i>#</i>，使用 r<i>#</i>，其中 <i>#</i> 是 0 到 9 的数字。</li>
+<li>要推入 $R<i>#</i>，使用 P<i>#</i>，其中 <i>#</i> 是 0 到 9 的数字。</li>
+<li>要弹出 $R<i>#</i>，使用 R<i>#</i>，其中 <i>#</i> 是 0 到 9 的数字。</li>
+<li>要将 $0-$9 和 $R0-$R9 推入 System 的私有堆栈，使用 s 或 S。</li>
+<li>要从 System 的私有堆栈弹出 $0-$9 和 $R0-$R9，使用 l 或 L。</li>
+<li>要将内部 NSIS 标志状态推入堆栈 <small>(api.h 中的 exec_flags_t)</small>，使用 F。</li>
+<li>要从堆栈弹出内部 NSIS 标志状态 <small>(api.h 中的 exec_flags_t)</small>，使用 f。</li>
+</ul>
+<h4>使用示例</h4>
+<blockquote><pre>
+StrCpy $0 "test"
+System::<b>Store</b> "p0"
+Pop $1
+DetailPrint "$0 = $1"
+</pre></blockquote>
+<blockquote><pre>
+StrCpy $2 "test"
+System::<b>Store</b> "p2 R2"
+DetailPrint "$2 = $R2"
+</pre></blockquote>
+<blockquote><pre>
+StrCpy $3 "test"
+System::<b>Store</b> "s"
+StrCpy $3 "another test"
+System::<b>Store</b> "l"
+DetailPrint $3
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Store</b> "r4" "test"
+DetailPrint $4
+</pre></blockquote>
+</blockquote>
+</li>
+</ul>
+
+</div>
+
+<h3><a name="callfuncs"></a>调用函数</h3>
+
+<div>
+
+<ul>
+<li><b>Call</b> <i>PROC</i> [( <i>PARAMS</i> ) [<i>RETURN</i> [? <i>OPTIONS</i>]]]</li>
+<li><b>Get</b> <i>PROC</i> [( <i>PARAMS</i> ) [<i>RETURN</i> [? <i>OPTIONS</i>]]]
+<blockquote>
+<p>Call 和 Get 共享相同的语法。顾名思义，Call 进行调用，Get 进行获取。它们调用或获取什么？这取决于 <i>PROC</i> 的值。</p>
+
+<p><i>PARAMS</i> 是参数列表以及对它们做什么操作。您可以在参数中传递数据，也可以从参数中获取数据。参数列表由逗号分隔。每个参数由三个值组合而成：<i>type</i>、<i>source</i> 和 <i>destination</i>。<i>Type</i> 可以是整数、字符串等。<i>Source</i> 是参数值的来源，可以是 NSIS 寄存器（$0、$1、$INSTDIR）、NSIS 堆栈、具体值（5、"test" 等）或空（null）。<i>Destination</i> 是调用返回后参数值的目标位置，可以是 NSIS 寄存器、NSIS 堆栈或空（表示不需要输出）。<i>source</i> 或 <i>destination</i> 中如果不需要可以用点（`.'）表示。</p>
+
+<p><i>RETURN</i> 类似于单个参数定义，但 <i>source</i> 仅在创建回调函数时使用。通常 <i>source</i> 是一个点。</p>
+
+<p><i>OPTIONS</i> 是控制 System 插件行为方式的选项列表。每个选项可以通过前缀感叹号来关闭。例如：<b>?!e</b>。</p>
+
+<p><i>PARAMS</i>、<i>RETURN</i> 和 <i>OPTIONS</i> 可以在一个 Get/Call 行中多次重复。重复时，很多内容可以省略，只使用您希望更改的内容。每个参数的 <i>Type</i>、<i>source</i> 和/或 <i>destination</i> 可以省略，甚至返回值也可以省略。选项可以添加或移除。这允许您定义函数原型并节省一些输入。<a href="#repeat">最后两个示例</a>展示了这一点。</p>
+
+<p><i>PROC</i> 也可以<a href="#repeatproc">重复</a>，但必须以井号 (`#') 为前缀，除非井号前面有双冒号（<code>shell32::#18</code>），在这种情况下它被解释为函数序数。</p>
+
+<h4>可能的 <i>PROC</i> 值和含义</h4>
+
+<blockquote>
+<table>
+<tr>
+<th>值</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+<tr>
+<th><i>DLL</i>::<i>FUNC</i></th>
+<td>从 <i>DLL</i> 导出的 <i>FUNC</i></td>
+<td><a href="#func">user32::MessageBox</a></td>
+</tr>
+<tr>
+<th>::<i>ADDR</i></th>
+<td>位于 <i>ADDR</i> 的函数</td>
+<td><a href="#funcaddr">见下文</a></td>
+</tr>
+<tr>
+<th>*<i>ADDR</i></th>
+<td>位于 <i>ADDR</i> 的结构体</td>
+<td><a href="#structaddr">见下文</a></td>
+</tr>
+<tr>
+<th>*</th>
+<td>新结构体</td>
+<td><a href="#newstruct">见下文</a></td>
+</tr>
+<tr>
+<th><i>IPTR</i>-><i>IDX</i></th>
+<td><i>IPTR</i> 指向的接口中<br>索引为 <i>IDX</i> 的成员</td>
+<td><a href="#com">见下文</a></td>
+</tr>
+<tr>
+<th>&lt;无&gt;</th>
+<td>新回调函数</td>
+<td><a href="#callback">见下文</a></td>
+</tr>
+<tr>
+<th><i>PROC</i></th>
+<td>Get 返回的 <i>PROC</i></td>
+<td><a href="#get">见下文</a></td>
+</tr>
+</table>
+</blockquote>
+
+<h4>可用参数类型</h4>
+
+<blockquote>
+<table>
+<tr>
+<th>类型</th>
+<th>含义</th>
+</tr>
+<tr>
+<th>v</th>
+<td>void（通常用于返回值）</td>
+<td></td>
+</tr>
+<tr>
+<th>p</th>
+<td>指针（以及其他指针大小的类型，如句柄和 HWND）</td>
+</tr>
+<tr>
+<th>b</th>
+<td>int8、byte（8 位整数、字节）</td>
+</tr>
+<tr>
+<th>h</th>
+<td>int16、short（16 位整数、短整数）</td>
+</tr>
+<tr>
+<th>i</th>
+<td>int32（当用作指针时包括 char、byte、short 等）</td>
+</tr>
+<tr>
+<th>l</th>
+<td>int64，大整数</td>
+</tr>
+<tr>
+<th>m</th>
+<td>ANSI 文本、字符串。（供参考：'m' 表示多字节字符串或翻转的 'w'。）</td>
+</tr>
+<tr>
+<th>t</th>
+<td>文本、字符串（指向第一个字符的指针）。<i>类似于 TCHAR*，在 Unicode NSIS 中为 Unicode 字符串。</i></td>
+</tr>
+<tr>
+<th>w</th>
+<td>WCHAR 文本、Unicode 字符串</td>
+</tr>
+<tr>
+<th>g</th>
+<td>GUID</td>
+</tr>
+<tr>
+<th>k</th>
+<td>回调</td>
+</tr>
+<tr>
+<th>@</th>
+<td>直接寄存器内存访问（缓冲区限制为 <code>(NSIS_MAX_STRLEN - 24) * NSIS_CHAR_SIZE</code> 字节）</td>
+</tr>
+<tr>
+<th>&amp;v<i>N</i></th>
+<td><i>N</i> 字节填充（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;i<i>N</i></th>
+<td><i>N</i> 字节的整数（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;l</th>
+<td>结构体大小（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;t<i>N</i></th>
+<td><i>N</i> 个 TCHAR 文本字符的数组（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;m<i>N</i></th>
+<td><i>N</i> 个 CHAR ANSI 字符的数组（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;w<i>N</i></th>
+<td><i>N</i> 个 WCHAR Unicode 字符的数组（仅结构体）</td>
+</tr>
+<tr>
+<th>&amp;g<i>16</i></th>
+<td><i>16</i> 字节的 GUID（仅结构体）</td>
+</tr>
+</table>
+<p>此外，每种类型（除了 <i>b</i>、<i>h</i>、<i>k</i> 和 <i>@</i>）可以前缀星号表示指针。使用星号时，System 插件仍然期望参数的值，而不是指针的地址。要传递直接地址，请使用不带星号的 `p'。提供了<a href="#pointer">使用示例</a>。<a href="#memfuncs">Alloc</a> 返回地址，因此其返回值应与 `p' 一起使用，不带星号。</p>
+</blockquote>
+
+<h4>可用的源和目标</h4>
+
+<blockquote>
+<table>
+<tr>
+<th>类型</th>
+<th>含义</th>
+</tr>
+<tr>
+<th>.</th>
+<td>忽略</td>
+<td></td>
+</tr>
+<tr>
+<th><i>number</i></th>
+<td>具体的十六进制、十进制或八进制整数值。多个整数可用管道符 (`|') 进行或运算</td>
+</tr>
+<tr>
+<th>'<i>string</i>'<br>"<i>string</i>"<br>`<i>string</i>`</th>
+<td>具体的字符串值</td>
+</tr>
+<tr>
+<th><i>r0</i> 到 <i>r9</i></th>
+<td>分别对应 $0 到 $9</td>
+</tr>
+<tr>
+<th><i>r10</i> 到 <i>r19</i><br><i>R0</i> 到 <i>R9</i></th>
+<td>分别对应 $R0 到 $R9</td>
+</tr>
+<tr>
+<th>c</th>
+<td>$CMDLINE</td>
+</tr>
+<tr>
+<th>d</th>
+<td>$INSTDIR</td>
+</tr>
+<tr>
+<th>o</th>
+<td>$OUTDIR</td>
+</tr>
+<tr>
+<th>e</th>
+<td>$EXEDIR</td>
+</tr>
+<tr>
+<th>a</th>
+<td>$LANGUAGE</td>
+</tr>
+<tr>
+<th>s</th>
+<td>NSIS 堆栈</td>
+</tr>
+<tr>
+<th>n</th>
+<td>对于源为 null，对于目标表示不需要输出</td>
+</tr>
+</table>
+<p>使用 @ 类型时源是必需的，且必须是寄存器。当调用返回时，源寄存器已经以字符串形式包含内存地址，因此使用目标通常<a href="#directvarmemparam">不是必需的</a>。
+</blockquote>
+
+<h4>回调</h4>
+
+<blockquote>
+<p>回调函数就是传递给一个函数并由它回调的函数。它们通常用于逐项传递可能很大的数据集。例如，<a href="https://msdn.microsoft.com/en-us/library/ms633494">EnumChildWindows</a> 使用<a href="https://msdn.microsoft.com/en-us/library/ms633493">回调函数</a>。由于 NSIS 函数不是完全常规的函数，System 插件提供了自己的机制来支持回调函数。它允许您创建回调函数，并在每次回调函数被调用时通知您。</p>
+
+<p>回调函数的创建使用 <a href="#callfuncs">Get</a> 和回调创建语法。由于您不会自己调用回调，参数的源应使用点省略。当回调被调用时，参数的目标将被填充传递到回调的值。回调将返回的值由返回"参数"的源设置。返回"参数"的目标应始终设置，因为那是 System 通知您回调被调用的位置。</p>
+
+<blockquote><pre>System::Get "(i .r0, i .r1) iss"</pre></blockquote>
+
+<p>要向函数传递回调，请使用 k 类型。</p>
+
+<blockquote><pre>System::Get "(i .r0, i .r1) isR0"
+Pop $0
+System::Call "dll::UseCallback(k r0)"</pre></blockquote>
+
+<p>每次回调被调用时，字符串 callback#（其中 # 是回调的编号）将被放置在返回"参数"的目标中。第一个创建的回调的编号是 1，第二个是 2，第三个是 3，以此类推。由于 System 是单线程的，回调只能在调用另一个函数时被调用。例如，EnumChildWindows 的回调只能在 EnumChildWindows 被调用时被调用。因此，您应该在每个可能调用您的回调的函数调用之后检查 callback#。</p>
+
+<blockquote><pre>System::Get "(i .r0, i .r1) isR0"
+Pop $0
+System::Call "dll::UseCallback(k r0)"
+StrCmp $R0 "callback1" 0 +2
+DetailPrint "UseCallback 将 ($0, $1) 传递给了回调"
+</pre></blockquote>
+
+<p>处理完回调调用后，您应该使用 <a href="#callfuncs">Call</a>，传递由 <a href="#callfuncs">Get</a> 返回的值 - 即回调。这告诉 System 从回调返回。在调用函数之前，返回"参数"的目标必须被清除，以避免错误检测回调调用。如果您在创建回调时为返回"参数"指定了源，您应该用适当的返回值填充该源。回调不会自动释放，使用完后不要忘记释放它。</p>
+
+<blockquote><pre>System::Get "(i .r0, i .r1) isR0"
+Pop $0
+System::Call "dll::UseCallback(k r0)"
+loop:
+        StrCmp $R0 "callback1" 0 done
+        DetailPrint "UseCallback 将 ($0, $1) 传递给了回调"
+        Push 1 # 回调的返回值
+        StrCpy $R0 "" # 清除 $R0 以防没有更多回调调用
+        System::Call $0 # 告诉 system 从回调返回
+        Goto loop
+done:
+System::Free $0
+</pre></blockquote>
+
+<p>一个完整的<a href="#callback">工作示例</a>可在使用示例部分找到。</p>
+
+</blockquote>
+
+<h4>注意事项</h4>
+
+<blockquote>
+<ul>
+<li>要查找 COM 接口中成员的索引，您需要在 Visual C/C++ 或 Platform SDK 附带的头文件中搜索此 COM 接口的定义。索引从零开始。</li>
+<li>如果找不到函数或使用了 <code>t</code> 参数类型，`A' 或 `W' 将被追加到其名称并再次查找。这是因为许多 Windows API 函数有两个版本，一个用于 ANSI 字符串，一个用于 Unicode 字符串。函数的 ANSI 版本用 `A' 标记，Unicode 版本用 `W' 标记。例如：lstrcpyA 和 lstrcpyW。</li>
+<li>system32 目录中的库可以不带路径加载。所有其他库应使用<a href="#funcqpath">带引号的完整路径</a>加载。</li>
+</ul>
+</blockquote>
+
+<h4>可用选项</h4>
+
+<blockquote>
+<table>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+<tr>
+<th>c</th>
+<td>cdecl 调用约定（由调用者恢复堆栈）。默认情况下，在 x86 上使用 stdcall 调用约定（由被调用者恢复堆栈）。</td>
+<td></td>
+</tr>
+<tr>
+<th>r</th>
+<td>始终返回（对于 GET 表示您应该弹出结果和 proc，对于 CALL 表示您应该弹出结果（至少））。默认情况下，仅对错误返回结果（对于 GET，您将弹出错误结果或正确的 proc，对于 CALL，您将在定义的返回位置获得您的返回值或结果）。</td>
+</tr>
+<tr>
+<th>n</th>
+<td>不重新定义。无论何时使用此 proc，它都不会被 GET 或 CALL 重新定义。此选项不会被继承到子级。</td>
+</tr>
+<tr>
+<th>s</th>
+<td>使用通用堆栈。当定义第一个回调时，系统开始使用临时堆栈进行函数调用。</td>
+</tr>
+<tr>
+<th>e</th>
+<td>过程结束后调用 GetLastError() 并将结果推入堆栈。</td>
+</tr>
+<tr>
+<th>u</th>
+<td>调用后卸载 DLL（使用 FreeLibrary，因此您将能够删除它）。</td>
+</tr>
+<tr>
+<th>2</th>
+<td>实验性 v2 语法</td>
+</tr>
+</table>
+</blockquote>
+
+<h4>实验性 v2 语法</h4>
+
+<ul>
+<li>结构体类型<a href="#v2typealign">大写形式会按自然对齐</a>进行对齐。小写形式则紧凑排列，无对齐。
+<li>基于已分配回调的<a href="#v2callback">回调 ID</a>
+</ul>
+
+<h4>使用示例</h4>
+
+<blockquote><pre>
+<a name="func"></a>System::<b>Call</b> 'user32::MessageBox(p $HWNDPARENT, t "NSIS System 插件", t "测试", i 0)'
+<a name="funcqpath"></a>System::<b>Call</b> '"$SysDir\MyLibrary.dll"::MyFunction(i 42)'
+</pre></blockquote>
+<blockquote><pre>
+<a name="funcaddr"></a>System::<b>Call</b> "kernel32::GetModuleHandle(t 'user32.dll') p .s"
+System::<b>Call</b> "kernel32::GetProcAddress(p s, m 'MessageBoxA') p .r0"
+System::<b>Call</b> "::$0(p $HWNDPARENT, m 'GetProcAddress 测试', m 'NSIS System 插件', i 0)"
+</pre></blockquote>
+<blockquote><pre>
+<a name="get"></a>System::<b>Get</b> "user32::MessageBox(p $HWNDPARENT, t '这是默认文本', t '默认', i 0)"
+Pop $0
+System::<b>Call</b> "$0"
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Get</b> "user32::MessageBox(p $HWNDPARENT, t '这是默认文本', \
+        t '默认', i 0x1|0x10)"
+Pop $0
+System::<b>Call</b> "$0(, '这是 System::Get 测试', 'NSIS System 插件',)"
+</pre></blockquote>
+<blockquote><pre>
+<a name="pointer"></a>System::<b>Call</b> "advapi32::GetUserName(t .r0, *i ${NSIS_MAX_STRLEN} r1) i.r2"
+DetailPrint "用户名 - $0"
+DetailPrint "字符串长度 - $1"
+DetailPrint "返回值 - $2"
+</pre></blockquote>
+<blockquote><pre>
+<a name="structaddr"></a>System::Alloc 4
+Pop $0
+System::<b>Call</b> "*$0(i 5)" ; 写入
+System::<b>Call</b> "*$0(i .r1)" ; 读取
+System::Free $0
+DetailPrint $1
+</pre></blockquote>
+<blockquote><pre>
+<a name="newstruct"></a>System::<b>Call</b> "*(i 5) p .r0"
+System::<b>Call</b> "*$0(i .r1)"
+System::Free $0
+DetailPrint $1
+</pre></blockquote>
+<a name="structsize"></a><blockquote><pre>
+System::Call '*0(p, <b>&amp;l.r2,</b> &amp;t2)' ; &amp;l. 不是结构体的一部分
+DetailPrint "结构体大小=$2"
+</pre></blockquote>
+<a name="structsizemember"></a><blockquote><pre>
+System::Call '*(<b>&amp;l4</b>,i,i,i,i,&amp;t128)p.r1' ; 用结构体大小填充 dwOSVersionInfoSize
+${If} $1 Z&lt;&gt; 0
+        System::Call 'kernel32::GetVersionEx(pr1)i.r0'
+        System::Call '*$1(i,i.R1,i.R2,i.R3)'
+        System::Free $1
+        ${IfThen} $0 &lt;&gt; 0 ${|} DetailPrint "v$R1.$R2.$R3" ${|}
+${EndIf}
+</pre></blockquote>
+<blockquote><pre>
+<a name="directvarmemparam"></a>System::<b>Call</b> "user32::GetClientRect(p $hwndparent, @ r0)"
+System::<b>Call</b> "*$0(i,i,i.r1,i.r2)"
+DetailPrint ClientRect=$1x$2
+</pre></blockquote>
+<blockquote><pre>
+<a name="com"></a># 定义
+!define CLSCTX_INPROC_SERVER 1
+!define CLSID_ActiveDesktop {75048700-EF1F-11D0-9888-006097DEACF9}
+!define IID_IActiveDesktop {F490EB00-1240-11D1-9888-006097DEACF9}
+# 创建 IActiveDesktop 接口
+System::<b>Call</b> "ole32::CoCreateInstance( \
+        g '${CLSID_ActiveDesktop}', p 0, \
+        i ${CLSCTX_INPROC_SERVER}, \
+        g '${IID_IActiveDesktop}', *p .r0) i.r1"
+StrCmp $1 0 0 end
+# 调用 IActiveDesktop->GetWallpaper
+System::<b>Call</b> "$0->4(w .r2, i ${NSIS_MAX_STRLEN}, i 0)"
+# 调用 IActiveDesktop->Release
+System::<b>Call</b> "$0->2()"
+# 打印结果
+DetailPrint $2
+end:
+</pre></blockquote>
+<blockquote><pre>
+InitPluginsDir
+File "/oname=$PLUGINSDIR\MyDLL.dll" MyDLL.dll
+System::<b>Call</b> 'KERNEL32::AddDllDirectory(w "$PLUGINSDIR")'
+System::<b>Call</b> 'KERNEL32::LoadLibrary(t "$PLUGINSDIR\MyDLL.dll")p.r1'
+System::<b>Call</b> 'MyDLL::MyFunc(i 5) ? u'
+System::<b>Call</b> 'KERNEL32::FreeLibrary(pr1)'
+Delete $PLUGINSDIR\MyDLL.dll
+</pre></blockquote>
+<blockquote><pre>
+<a name="callback"></a>System::<b>Get</b> "(p.r1, p) iss"
+Pop $R0
+System::<b>Call</b> "user32::EnumChildWindows(p $HWNDPARENT, k R0, p) i.s"
+loop:
+        Pop $0
+        StrCmp $0 "callback1" 0 done
+        System::<b>Call</b> "user32::GetWindowText(pr1,t.r2,i${NSIS_MAX_STRLEN})"
+        System::<b>Call</b> "user32::GetClassName(pr1,t.r3,i${NSIS_MAX_STRLEN})"
+        IntFmt $1 "0x%X" $1
+        DetailPrint "$1 - [$3] $2"
+        Push 1 # 回调的返回值
+        System::<b>Call</b> "$R0"
+        Goto loop
+done:
+System::Free $R0
+DetailPrint "EnumChildWindows 返回了 $0"
+</pre></blockquote>
+<a name="v2callback"></a><blockquote><pre>
+System::Get '(m.r1)ir2r0 <b>?2</b>' ; v2 语法
+Pop $9
+System::Call 'kernel32::EnumSystemLocalesA(k r9, i 0)'
+loop:
+        StrCmp <b>$0 "callback$9"</b> 0 done
+        DetailPrint "区域设置: $1"
+        StrCpy $2 1 ; EnumLocalesProc 返回值
+        System::Call $9 ; 从 EnumLocalesProc 返回
+        Goto loop
+done:
+System::Free $9
+</pre></blockquote>
+<a name="v2typealign"></a><blockquote><pre>
+System::Call '*(&amp;t50 "!")p.r2' ; DecimalSep
+System::Call '*(&amp;t50 "`")p.r3' ; ThousandSep
+System::Call '*(i 2, i 0, i 3, <b>P r2, P r3</b>, i 1)p.r1 <b>?2</b>'
+System::Call 'kernel32::GetNumberFormat(i 0, i 0, t "1337.666" r4, p r1, t.r5, i ${NSIS_MAX_STRLEN})'
+DetailPrint "自定义格式 $4: $5"
+System::Free $3
+System::Free $2
+System::Free $1
+</pre></blockquote>
+<blockquote><pre>
+<a name="repeat"></a>!define MB "user32::MessageBox(p$HWNDPARENT,t,t'NSIS System 插件',i0)"
+System::<b>Call</b> "${MB}(,'我的消息',,)"
+System::<b>Call</b> "${MB}(,'另一条消息',,) i.r0"
+MessageBox MB_OK "最后一次调用返回 $0"
+</pre></blockquote>
+<blockquote><pre>
+<a name="repeatproc"></a>System::<b>Call</b> "user32::SendMessage(p $HWNDPARENT, t 'test', t 'test', p 0) p.s ? \
+        e (,t'测试替换',,) i.r0 ? !e #user32::MessageBox"
+DetailPrint $0
+ClearErrors
+Pop $0
+IfErrors good
+MessageBox MB_OK "此消息框永远不会被到达"
+good:
+</pre></blockquote>
+</blockquote>
+</li>
+</ul>
+
+</div>
+
+<h3><a name="64bitfuncs"></a>64 位函数</h3>
+
+<div>
+
+<ul>
+
+<li>
+<b id="Int64Op">Int64Op</b> <i>ARG1</i> <i>OP</i> [<i>ARG2</i>]
+<blockquote>
+<p>对 <i>ARG1</i> 和可选的 <i>ARG2</i> 执行 <i>OP</i> 并在堆栈上返回结果。<i>ARG1</i> 和 <i>ARG2</i> 都是 64 位整数。这意味着它们的范围在 -2^63 到 2^63 - 1 之间。</p>
+<h4>可用操作</h4>
+<ul>
+<li>加法 -- <b>+</b></li>
+<li>减法 -- <b>-</b></li>
+<li>乘法 -- <b>*</b></li>
+<li>除法 -- <b>/</b></li>
+<li>取模 -- <b>%</b></li>
+<li>左移 -- <b>&lt;&lt;</b></li>
+<li>算术右移 -- <b>&gt;&gt;</b></li>
+<li>逻辑右移 -- <b>&gt;&gt;&gt;</b></li>
+<li>按位或 -- <b>|</b></li>
+<li>按位与 -- <b>&amp;</b></li>
+<li>按位异或 -- <b>^</b></li>
+<li>按位非（一个参数） -- <b>~</b></li>
+<li>逻辑非（一个参数） -- <b>!</b></li>
+<li>逻辑或 -- <b>||</b></li>
+<li>逻辑与 -- <b>&amp;&amp;</b></li>
+<li>小于 -- <b>&lt;</b></li>
+<li>等于 -- <b>=</b></li>
+<li>大于 -- <b>&gt;</b></li>
+</ul>
+
+<h4>使用示例</h4>
+
+<blockquote><pre>
+System::<b>Int64Op</b> 5 + 5
+Pop $0
+DetailPrint "5 + 5 = $0" # 10
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 526355 * 1565487
+Pop $0
+DetailPrint "526355 * 1565487 = $0" # 824001909885
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 5498449498849818 / 3
+Pop $0
+DetailPrint "5498449498849818 / 3 = $0" # 1832816499616606
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 0x89498A198E4566C % 157
+Pop $0
+DetailPrint "0x89498A198E4566C % 157 = $0" # 118
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 1 &lt;&lt; 62
+Pop $0
+DetailPrint "1 &lt;&lt; 62 = $0" # 4611686018427387904
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 0x4000000000000000 &gt;&gt; 62
+Pop $0
+DetailPrint "0x4000000000000000 &gt;&gt; 62 = $0" # 1
+
+System::<b>Int64Op</b> 0x8000000000000000 &gt;&gt; 1
+Pop $0
+DetailPrint "0x8000000000000000 &gt;&gt; 1 = $0" # -4611686018427387904 (0xC000000000000000)
+
+System::<b>Int64Op</b> 0x8000000000000000 &gt;&gt;&gt; 1
+Pop $0
+DetailPrint "0x8000000000000000 &gt;&gt;&gt; 1 = $0" # 4611686018427387904 (0x4000000000000000)
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 0x12345678 &amp; 0xF0F0F0F0
+Pop $0
+# IntFmt 是 32 位的，这只是为了示例
+IntFmt $0 "0x%X" $0
+DetailPrint "0x12345678 &amp; 0xF0F0F0F0 = $0" # 0x10305070
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 1 ^ 0
+Pop $0
+DetailPrint "1 ^ 0 = $0" # 1
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 1 || 0
+Pop $0
+DetailPrint "1 || 0 = $0" # 1
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 1 &amp;&amp; 0
+Pop $0
+DetailPrint "1 &amp;&amp; 0 = $0" # 0
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 9302157012375 &lt; 570197509190760
+Pop $0
+DetailPrint "9302157012375 &lt; 570197509190760 = $0" # 1
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 5168 &gt; 89873
+Pop $0
+DetailPrint "5168 &gt; 89873 = $0" # 0
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 189189 = 189189
+Pop $0
+DetailPrint "189189 = 189189 = $0" # 1
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 156545668489 ~
+Pop $0
+DetailPrint "156545668489 ~ = $0" # -156545668490
+</pre></blockquote>
+<blockquote><pre>
+System::<b>Int64Op</b> 1 !
+Pop $0
+DetailPrint "1 ! = $0" # 0
+</pre></blockquote>
+</blockquote>
+</li>
+
+</ul>
+
+</div>
+
+<h2><a name="faq"></a>FAQ</h2>
+
+<div>
+
+<ul>
+
+<li>
+<b>问：</b>如何向函数传递结构体？
+<blockquote>
+<p><b>答：</b>首先，您必须分配结构体。这可以通过两种方式完成。您可以使用 <a href="#memfuncs">Alloc</a> 或 <a href="#callfuncs">Call</a> 的特殊结构体分配语法。接下来，如果您需要在结构体中传递数据，必须用数据填充它。然后使用指向结构体的指针调用函数。最后，如果您想读取可能已被调用函数写入的结构体中的数据，必须使用 <a href="#callfuncs">Call</a> 的结构体处理语法。完成后，请务必记得释放结构体。</p>
+
+<h4>分配</h4>
+
+<blockquote><p>要使用 <a href="#memfuncs">Alloc</a> 分配结构体，您必须知道结构体的大小（以字节为单位）。因此，通常更容易使用 <a href="#callfuncs">Call</a>。在这种情况下，很容易看到所需的大小是 16 字节，但其他情况可能不那么简单。在两种情况下，结构体地址都将位于堆栈顶部，应使用 Pop 检索。</p>
+
+<blockquote><pre>
+System::Alloc 16
+</pre></blockquote>
+
+<blockquote><pre>
+System::Call "*(i, i, i, t)p.s"
+</pre></blockquote>
+
+</blockquote>
+
+<h4>设置数据</h4>
+
+<blockquote><p>设置数据可以使用 <a href="#callfuncs">Call</a>。它可以在分配阶段完成，也可以在另一个阶段使用结构体处理语法完成。</p>
+
+<blockquote><pre>
+System::Call "*(i 5, i 2, i 513, t 'test')p.s"
+</pre></blockquote>
+
+<blockquote><pre>
+# 假设结构体的内存地址保存在 $0 中
+System::Call "*$0(i 5, i 2, i 513, t 'test')"
+</pre></blockquote>
+
+</blockquote>
+
+<h4>传递给函数</h4>
+
+<blockquote><p>由于所有分配方法都返回地址，因此传递的数据类型应该是整数，即内存中的地址。</p>
+
+<blockquote><pre>
+# 假设结构体的内存地址保存在 $0 中
+System::Call "dll::func(p r0)"
+</pre></blockquote>
+
+</blockquote>
+
+<h4>读取数据</h4>
+
+<blockquote><p>从结构体中读取数据可以使用与设置数据相同的语法。唯一的区别是参数的目标部分将被设置，源部分将使用点省略。</p>
+
+<blockquote><pre>
+# 假设结构体的内存地址保存在 $0 中
+System::Call "*$0(i .r0, i .r1, i .r2, t .r3)"
+DetailPrint "第一个 int = $0"
+DetailPrint "第二个 int = $1"
+DetailPrint "第三个 int = $2"
+DetailPrint "字符串 = $3"
+</pre></blockquote>
+
+</blockquote>
+
+<h4>释放内存</h4>
+
+<blockquote><p>内存使用 <a href="#memfuncs">Free</a> 释放。</p>
+
+<blockquote><pre>
+# 假设结构体的内存地址保存在 $0 中
+System::Free $0
+</pre></blockquote>
+
+</blockquote>
+
+<h4>完整示例</h4>
+
+<blockquote><pre>
+# 分配
+System::Call "*(i,i,p,p,p,p,p,p)p.r1"
+# 调用
+System::Call "Kernel32::GlobalMemoryStatus(p r1)"
+# 获取
+System::Call "*$1(i.r2, i.r3, p.r4, p.r5, p.r6, p.r7, p.r8, p.r9)"
+# 释放
+System::Free $1
+# 打印
+DetailPrint "结构体大小: $2 字节"
+DetailPrint "内存负载: $3%"
+DetailPrint "总物理内存: $4 字节"
+DetailPrint "空闲物理内存: $5 字节"
+DetailPrint "总页面文件: $6 字节"
+DetailPrint "空闲页面文件: $7 字节"
+DetailPrint "总虚拟内存: $8 字节"
+DetailPrint "空闲虚拟内存: $9 字节"
+</pre></blockquote>
+
+</blockquote>
+</li>
+
+</ul>
+
+</div>
+
+</body>
+</html>

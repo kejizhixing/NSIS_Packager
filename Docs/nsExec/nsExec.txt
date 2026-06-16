@@ -1,0 +1,51 @@
+nsExec
+------
+nsExec 执行基于命令行的程序并捕获输出，无需打开 DOS 窗口。
+
+
+用法
+----
+nsExec::Exec [/MBCS] [/OEM] [/TIMEOUT=x] 路径
+Pop $0
+
+-或-
+
+nsExec::ExecToLog [/MBCS] [/OEM] [/TIMEOUT=x] 路径
+Pop $0
+
+-或-
+
+nsExec::ExecToStack [/MBCS] [/OEM] [/TIMEOUT=x] 路径
+Pop $0 ; 返回值
+Pop $1 ; 输出
+
+所有函数相同，区别在于 ExecToLog 会将输出打印到日志窗口，
+ExecToStack 会将最多 ${NSIS_MAX_STRLEN} 个字符的输出推入堆栈
+（在返回值之后）。
+
+使用 /MBCS 开关禁用 Unicode 检测，始终将文本视为 ANSI。
+
+使用 /OEM 开关将输出文本从 OEM 转换为 ANSI。
+
+超时值是可选的。超时是 nsExec 等待输出的时间（毫秒）。
+如果从进程接收到输出，则重置超时值并再次等待更多输出。
+有关如何检查是否发生超时，请参见返回值。
+
+为确保命令在所有 Windows 版本上都能正常执行，
+建议使用以下语法：
+
+   nsExec::ExecToStack [选项] '"路径" 参数1 参数2 参数N'
+
+这样应用程序路径可以包含非 8.3 格式路径（含空格）
+
+返回值
+------
+如果 nsExec 无法执行进程，将在堆栈顶部返回 "error"；
+如果进程超时，将返回 "timeout"；
+否则返回已执行进程的返回码。
+
+
+版权信息
+--------
+版权所有 (c) 2002 Robert Rainwater
+感谢 Justin Frankel 和 Amir Szekely

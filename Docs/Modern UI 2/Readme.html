@@ -1,0 +1,744 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>NSIS Modern User Interface 2 - 文档</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type="text/css">
+        /*<![CDATA[*/
+        html, body { font-family: Verdana, Arial, Helvetica, sans-serif; color: #000000; }
+        html { font-size: 0.80em; }
+        body { font-size: 1em; font-size: 1rem; }
+        pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+        body
+        {
+            padding:1.5em 0; margin:0;
+            background-color: #F0F0F0;
+            font-family: Verdana, Arial, Helvetica, sans-serif;
+            font-weight: normal;
+            text-align: justify;
+        }
+        p, li
+        {
+            font-size: 100%;
+        }
+        table
+        {
+            margin: auto;
+            background-color: #FFFFFF;
+        }
+        .maintable
+        {
+            border: 2px solid #376EAB;
+            width: 90%;
+        }
+        .parameter
+        {
+            font-weight: bold;
+            color: #6586AC;
+        }
+        h1
+        {
+            font-size: 140%;
+            color: #7A7272;
+            font-weight: normal;
+        }
+        h2
+        {
+            font-size: 130%;
+            font-weight: bold;
+            color: #303030;
+        }
+        h3
+        {
+            font-size: 120%;
+            font-weight: bold;
+            color: #2B5885;
+        }
+        div
+        {
+            margin: 1.1em;
+        }
+        div.settings
+        {
+            margin-right: 0;
+        }
+        a:link, a:visited, a:active
+        {
+            color: #294F75;
+            text-decoration: none;
+        }
+        a:hover
+        {
+            color: #182634;
+            text-decoration: underline;
+        }
+        .trigger
+        {
+            cursor: pointer;
+            cursor: hand;
+            height: 14px;
+        }
+        .toggle
+        {
+            display: block;
+        }
+        .options
+        {
+            text-align: center;
+            cursor: pointer;
+            cursor: hand;
+            color: #294F75;
+        }
+        /*]]>*/</style>
+
+    <script type="text/javascript">
+//<![CDATA[
+
+   var image_open = new Image();
+   image_open.src = "images/open.gif";
+   var image_closed = new Image();
+   image_closed.src = "images/closed.gif";
+
+   function GEBY(d, i) { return d.getElementById ? d.getElementById(i) : document.all ? document.all[i] : 0 }
+
+   function toggle(image, section) {
+
+      if (section = GEBY(document, section))
+      {
+         image = GEBY(document, image);
+         if (section.style.display != "none")
+         {
+            section.style.display = "none";
+            image.src = image_closed.src;
+         }
+         else
+         {
+            section.style.display = "block";
+            image.src = image_open.src;
+         }
+      }
+   }
+
+   function expandall() {
+
+     var divNodeList = document.getElementsByTagName('div');
+     for (i = 0; i < divNodeList.length; i++) {
+        if(divNodeList[i].id) {
+           divNodeList[i].style.display = "block";
+           document.getElementById('trigger_' + divNodeList[i].id.substr(7)).src = "images/open.gif";
+        }
+     }
+
+   }
+
+   function collapseall() {
+
+     var divNodeList = document.getElementsByTagName('div');
+     for (i = 0; i < divNodeList.length; i++) {
+        if(divNodeList[i].id) {
+           divNodeList[i].style.display = "none";
+           document.getElementById('trigger_' + divNodeList[i].id.substr(7)).src = "images/closed.gif";
+        }
+     }
+
+   }
+
+   function onDocLoad() {
+
+      toggle('trigger_scr', 'toggle_scr');
+      toggle('trigger_lic', 'toggle_lic');
+   }
+
+//]]>
+    </script>
+
+</head>
+<body onLoad="onDocLoad()">
+    <table width="750" class="maintable" cellspacing="0" cellpadding="0" align="center">
+        <tr>
+            <td>
+                <img src="images/header.gif" width="750" height="80" alt="" />
+                <p class="options">
+                    <a onclick="expandall()">[全部展开]</a>&nbsp; &nbsp;<a onclick="collapseall()">[全部折叠]</a></p>
+                <div>
+                    <h1>简介</h1>
+                    <div>
+                        <p>Modern UI 为 NSIS 安装程序提供了一个现代化的向导风格用户界面，类似于最新 Windows 版本的向导。它基于 NSIS 编译器自身提供的基本用户界面，并通过更多的界面功能和页面对其进行了扩展。</p>
+                        <p>支持所有标准 NSIS 页面（例如选择组件和安装文件夹的页面）以及一些额外的页面。欢迎页面让您能够介绍安装过程，而完成页面则提供了一种方式，让用户决定在安装向导关闭后应执行哪些步骤（例如，是否立即启动应用程序）。完成页面也可用于询问是否需要系统重启。</p>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_scr" src="images/open.gif"
+                                onclick="toggle('trigger_scr', 'toggle_scr');" />
+                            截图</h3>
+                        <div class="toggle" id="toggle_scr">
+                            <p><img src="images/screen1.png" width="503" height="393" alt="" /></p>
+                            <p><img src="images/screen2.png" width="503" height="393" alt="" /></p>
+                        </div>
+                    </div>
+                    <h1>Modern UI 2.1</h1>
+                    <div>
+                        <p>这个新版本使自定义页面更加容易，因为可以使用相同的方法来更改标准 NSIS 页面以及 Modern UI 提供的额外页面。现在，其他 NSIS 插件也可以向 Modern UI 添加新页面。您很快就能看到相关示例。</p>
+                        <p>欢迎页面和完成页面不再使用 InstallOptions 实现。取而代之的是新的 nsDialogs 插件。nsDialogs 允许您直接从脚本创建自定义页面或自定义现有页面。</p>
+                        <p>要升级 Modern UI 1.8 脚本，您应该：</p>
+                        <ul>
+                            <li>包含 MUI2.nsh 头文件代替 MUI.nsh。</li>
+                            <li>InstallOptions 的宏已移至与 Modern UI 无关的单独头文件中。如果您仍在使用 InstallOptions 创建自定义页面，请包含 InstallOptions.nsh 并使用 INSTALLOPTIONS_* 宏代替 MUI_INSTALLOPTIONS_* 宏。宏本身保持不变。</li>
+                            <li>重写使用 InstallOptions INI 文件的 Modern UI 1.8 欢迎和完成页面的自定义代码。应改用 nsDialogs 命令。</li>
+                            <li>使用标准 NSIS 方法对所有文本中的特殊字符进行转义。例如，$\r$\n 创建换行。</li>
+                        </ul>
+                    </div>
+                    <h1>脚本头</h1>
+                    <div>
+                        <p>Modern UI 的设置应插入脚本文件的头部。按照以下项目的相同顺序排列非常重要。例如，界面设置应在插入页面之前定义，因为页面依赖于界面配置。查看<a href="#examples">示例脚本</a>可以帮助了解在实际脚本文件中是如何完成的。</p>
+                        <p>参数格式：<span class="parameter">必需 (选项1 | 选项2) [可选]</span></p>
+                    </div>
+                    <h2>1. 头文件</h2>
+                    <div>
+                        <p>首先，在脚本顶部添加此行以包含 Modern UI：</p>
+                        <pre>
+!include MUI2.nsh
+</pre>
+                    </div>
+                    <h2>2. 界面配置</h2>
+                    <div>
+                        <p>然后，您可能想要使用界面设置来更改安装程序的外观和风格。这些设置应用于所有页面。<p>NSIS 编译器本身提供的界面设置（如 LicenseText、Icon、CheckBitmap、InstallColors）不应在 Modern UI 脚本中使用。Modern UI 提供了等效或扩展版本的这些设置。<p>示例：</p>
+                                <pre>
+!define MUI_COMPONENTSPAGE_SMALLDESC ;无值
+!define MUI_UI &quot;myUI.exe&quot; ;值
+!define MUI_INSTFILESPAGE_COLORS &quot;FFFFFF 000000&quot; ;两种颜色
+</pre>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_in" src="images/open.gif"
+                                        onclick="toggle('trigger_in', 'toggle_in');" />
+                                    界面设置</h3>
+                                <div class="toggle" id="toggle_in">
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_ingen" src="images/open.gif"
+                                            onclick="toggle('trigger_ingen', 'toggle_ingen');" />
+                                        页面标题</h3>
+                                    <div class="toggle" id="toggle_ingen">
+                                        <p><strong>MUI_ICON</strong> <span class="parameter">图标文件</span><br />安装程序的图标。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Icons\modern-install.ico</em></p>
+                                        <p><strong>MUI_UNICON</strong> <span class="parameter">图标文件</span><br />卸载程序的图标。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Icons\modern-uninstall.ico</em></p>
+                                        <p><strong>MUI_HEADERIMAGE</strong><br />在页面标题上显示图像。</p>
+                                        <div class="settings">
+                                            <p><strong>MUI_HEADERIMAGE_BITMAP</strong> <span class="parameter">bmp文件</span><br />在安装程序页面标题上显示的位图图像（推荐大小：150x57 像素）。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Header\nsis.bmp</em></p>
+                                            <div class="settings">
+                                                <p><strong>MUI_HEADERIMAGE_BITMAP_STRETCH</strong> <span class="parameter">模式</span><br />
+                                                    <ul>
+                                                    <li><p><strong>FitControl</strong>（默认）<br />拉伸图像以适应图像控件。</p>
+                                                    <li><p><strong>NoStretchNoCropNoAlign</strong><br />不拉伸图像以适应图像控件大小。如果您的全尺寸位图完全匹配，则不应使用此选项，因为如果用户有自定义 DPI 设置或安装程序使用 CJK 语言，字段大小会不同。</p>
+                                                    <li><p><strong>NoStretchNoCrop</strong><br />类似于 NoStretchNoCropNoAlign，但在使用 RTL 语言或定义了 MUI_HEADERIMAGE_RIGHT 时会将图像对齐到右边缘。</p>
+                                                    <li><p><strong>AspectFitHeight</strong><br />按比例缩放图像，直到其高度与图像控件相同，同时保持图像纵横比。</p>
+                                                    </ul>
+                                                </p>
+                                                <p><strong>MUI_HEADERIMAGE_BITMAP_RTL</strong> <span class="parameter">bmp文件</span><br />使用 RTL 语言时在安装程序页面标题上显示的位图图像（推荐大小：150x57 像素）。<br /><em>默认：非 RTL 位图</em></p>
+                                                <div class="settings">
+                                                    <p><strong>MUI_HEADERIMAGE_BITMAP_RTL_STRETCH</strong> <span class="parameter">模式</span><br />可用拉伸模式列表请参见 MUI_HEADERIMAGE_BITMAP_STRETCH。</p>
+                                                </div>
+                                            </div>
+                                            <p><strong>MUI_HEADERIMAGE_UNBITMAP</strong> <span class="parameter">bmp文件</span><br />在卸载程序页面标题上显示的位图图像（推荐大小：150x57 像素）。<br /><em>默认：安装程序标题位图</em></p>
+                                            <div class="settings">
+                                                <p><strong>MUI_HEADERIMAGE_UNBITMAP_STRETCH</strong> <span class="parameter">模式</span><br />可用拉伸模式列表请参见 MUI_HEADERIMAGE_BITMAP_STRETCH。</p>
+                                                <p><strong>MUI_HEADERIMAGE_UNBITMAP_RTL</strong> <span class="parameter">bmp文件</span><br />使用 RTL 语言时在卸载程序页面标题上显示的位图图像（推荐大小：150x57 像素）。<br /><em>默认：安装程序 RTL 标题位图</em></p>
+                                                <div class="settings">
+                                                    <p><strong>MUI_HEADERIMAGE_UNBITMAP_RTL_STRETCH</strong> <span class="parameter">模式</span><br />可用拉伸模式列表请参见 MUI_HEADERIMAGE_BITMAP_STRETCH。</p>
+                                                </div>
+                                            </div>
+                                            <p><strong>MUI_HEADERIMAGE_RIGHT</strong><br />将标题图像显示在右侧而非左侧（使用 RTL 语言时将显示在左侧而非右侧）。</p>
+                                        </div>
+                                        <p><strong>MUI_BGCOLOR</strong> <span class="parameter">(颜色：RRGGBB 十六进制)</span><br />标题、欢迎页面和完成页面的背景颜色。<br /><em>默认：FFFFFF</em></p>
+                                        <p><strong>MUI_HEADER_TRANSPARENT_TEXT</strong><br />为标题的标签控件设置透明背景。对于设置较大标题图像的自定义用户界面很有用。</p>
+                                        <p><strong>MUI_TEXTCOLOR</strong> <span class="parameter">(颜色：RRGGBB 十六进制)</span><br />标题、欢迎页面和完成页面的文本颜色。<br /><em>默认：000000</em></p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inres" src="images/open.gif"
+                                            onclick="toggle('trigger_inres', 'toggle_inres');" />
+                                        界面资源</h3>
+                                    <div class="toggle" id="toggle_inres">
+                                        <p><strong>MUI_UI</strong> <span class="parameter">ui文件</span><br />包含对话框资源的界面文件。如果您制作了自己的自定义 UI，请更改此项。<br /><em>默认：${NSISDIR}\Contrib\UIs\modern.exe</em></p>
+                                        <p><strong>MUI_UI_HEADERIMAGE</strong> <span class="parameter">ui文件</span><br />包含位图控件和标题位图空间的对话框资源 IDD_INST 的界面文件。<br /><em>默认：${NSISDIR}\Contrib\UIs\modern_headerbmp.exe</em></p>
+                                        <p><strong>MUI_UI_HEADERIMAGE_RIGHT</strong> <span class="parameter">ui文件</span><br />包含位图控件和右侧标题位图空间的对话框资源 IDD_INST 的界面文件。<br /><em>默认：${NSISDIR}\Contrib\UIs\modern_headerbmpr.exe</em></p>
+                                        <p><strong>MUI_UI_COMPONENTSPAGE_SMALLDESC</strong> <span class="parameter">ui文件</span><br />具有小描述区域的自定义对话框资源 IDD_SELCOM 的界面文件。<br /><em>默认：${NSISDIR}\Contrib\UIs\modern_smalldesc.exe</em></p>
+                                        <p><strong>MUI_UI_COMPONENTSPAGE_NODESC</strong> <span class="parameter">ui文件</span><br />无描述区域的自定义对话框资源 IDD_SELCOM 的界面文件。<br /><em>默认：${NSISDIR}\Contrib\UIs\modern_nodesc.exe</em></p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inwf" src="images/open.gif"
+                                            onclick="toggle('trigger_inwf', 'toggle_inwf');" />
+                                        安装程序欢迎/完成页面</h3>
+                                    <div class="toggle" id="toggle_inwf">
+                                        <p><strong>MUI_WELCOMEFINISHPAGE_BITMAP</strong> <span class="parameter">bmp文件</span><br />欢迎页面和完成页面的位图（推荐大小：164x314 像素）。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Wizard\win.bmp</em></p>
+                                        <div class="settings">
+                                            <p><strong>MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH</strong> <span class="parameter">模式</span><br />可用拉伸模式列表请参见 MUI_HEADERIMAGE_BITMAP_STRETCH。</p>
+                                        </div>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inuwf" src="images/open.gif"
+                                            onclick="toggle('trigger_inuwf', 'toggle_inuwf');" />
+                                        卸载程序欢迎/完成页面</h3>
+                                    <div class="toggle" id="toggle_inuwf">
+                                        <p><strong>MUI_UNWELCOMEFINISHPAGE_BITMAP</strong> <span class="parameter">bmp文件</span><br />欢迎页面和完成页面的位图（推荐大小：164x314 像素）。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Wizard\win.bmp</em></p>
+                                        <div class="settings">
+                                            <p><strong>MUI_UNWELCOMEFINISHPAGE_BITMAP_STRETCH</strong> <span class="parameter">模式</span><br />可用拉伸模式列表请参见 MUI_HEADERIMAGE_BITMAP_STRETCH。</p>
+                                        </div>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inl" src="images/open.gif"
+                                            onclick="toggle('trigger_inl', 'toggle_inl');" />
+                                        许可页面</h3>
+                                    <div class="toggle" id="toggle_inl">
+                                        <p><strong>MUI_LICENSEPAGE_BGCOLOR</strong> <span class="parameter">(/windows | /grey | (颜色：RRGGBB 十六进制))</span><br />许可文本框的背景颜色。使用 /windows 表示 Windows 文本背景颜色（通常为白色）。使用 /grey 表示窗口背景颜色（通常为灰色）。<br /><em>默认：/windows</em></p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inc" src="images/open.gif"
+                                            onclick="toggle('trigger_inc', 'toggle_inc');" />
+                                        组件页面</h3>
+                                    <div class="toggle" id="toggle_inc">
+                                        <p><strong>MUI_COMPONENTSPAGE_CHECKBITMAP</strong> <span class="parameter">位图文件</span><br />用于组件选择树形视图复选框的位图图像。<br /><em>默认：${NSISDIR}\Contrib\Graphics\Checks\modern.bmp</em></p>
+                                        <p><strong>MUI_COMPONENTSPAGE_SMALLDESC</strong><br />页面底部的小描述区域。如果您有很多区段且不需要大段描述，请使用此布局。</p>
+                                        <p><strong>MUI_COMPONENTSPAGE_NODESC</strong><br />无描述区域。</p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_ind" src="images/open.gif"
+                                            onclick="toggle('trigger_ind', 'toggle_ind');" />
+                                        目录页面</h3>
+                                    <div class="toggle" id="toggle_ind">
+                                        <p><strong>MUI_DIRECTORYPAGE_BGCOLOR</strong> <span class="parameter">(颜色：RRGGBB 十六进制)</span><br />目录文本框的背景颜色。</p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_ins" src="images/open.gif"
+                                            onclick="toggle('trigger_ins', 'toggle_ins');" />
+                                        开始菜单文件夹页面</h3>
+                                    <div class="toggle" id="toggle_ins">
+                                        <p><strong>MUI_STARTMENUPAGE_BGCOLOR</strong> <span class="parameter">(颜色：RRGGBB 十六进制)</span><br />开始菜单目录列表和文本框的背景颜色。</p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_ini" src="images/open.gif"
+                                            onclick="toggle('trigger_ini', 'toggle_ini');" />
+                                        安装页面</h3>
+                                    <div class="toggle" id="toggle_ini">
+                                        <p><strong>MUI_INSTFILESPAGE_COLORS</strong> <span class="parameter">(/windows | &quot;(前景色：RRGGBB 十六进制) (背景色：RRGGBB 十六进制)&quot;)</span><br />详细信息屏幕的颜色。使用 /windows 表示默认 Windows 颜色。<br /><em>默认：/windows</em></p>
+                                        <p><strong>MUI_INSTFILESPAGE_PROGRESSBAR</strong> <span class="parameter">(&quot;&quot; | colored | smooth)</span><br />进度条的样式。Colored 使其使用 MUI_INSTALLCOLORS。<br /><em>默认：smooth</em></p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inf" src="images/open.gif"
+                                            onclick="toggle('trigger_inf', 'toggle_inf');" />
+                                        安装程序完成页面</h3>
+                                    <div class="toggle" id="toggle_inf">
+                                        <p><strong>MUI_FINISHPAGE_NOAUTOCLOSE</strong><br />不自动跳转到完成页面，允许用户检查安装日志。</p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_uinf" src="images/open.gif"
+                                            onclick="toggle('trigger_uinf', 'toggle_uinf');" />
+                                        卸载程序完成页面</h3>
+                                    <div class="toggle" id="toggle_uinf">
+                                        <p><strong>MUI_UNFINISHPAGE_NOAUTOCLOSE</strong><br />不自动跳转到完成页面，允许用户检查卸载日志。</p>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inaw" src="images/open.gif"
+                                            onclick="toggle('trigger_inaw', 'toggle_inaw');" />
+                                        中止警告</h3>
+                                    <div class="toggle" id="toggle_inaw">
+                                        <p><strong>MUI_ABORTWARNING</strong><br />当用户想要关闭安装程序时，显示带有警告的消息框。</p>
+                                        <div class="settings">
+                                            <p><strong>MUI_ABORTWARNING_TEXT</strong> <span class="parameter">文本</span><br />在中止警告消息框中显示的文本。</p>
+                                            <p><strong>MUI_ABORTWARNING_CANCEL_DEFAULT</strong><br />将取消按钮设置为消息框上的默认按钮。</p>
+                                        </div>
+                                    </div>
+                                    <h3>
+                                        <img class="trigger" alt="打开/关闭节" id="trigger_inuaw" src="images/open.gif"
+                                            onclick="toggle('trigger_inuaw', 'toggle_inuaw');" />
+                                        卸载程序中止警告</h3>
+                                    <div class="toggle" id="toggle_inuaw">
+                                        <p><strong>MUI_UNABORTWARNING</strong><br />当用户想要关闭卸载程序时，显示带有警告的消息框。</p>
+                                        <div class="settings">
+                                            <p><strong>MUI_UNABORTWARNING_TEXT</strong> <span class="parameter">文本</span><br />在中止警告消息框中显示的文本。</p>
+                                            <p><strong>MUI_UNABORTWARNING_CANCEL_DEFAULT</strong><br />将取消按钮设置为消息框上的默认按钮。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                    </div>
+                    <h2>3. 页面</h2>
+                    <div>
+                        <p>插入以下宏来设置您想要使用的页面。页面将按照您在脚本中插入的顺序出现。您也可以在宏之间插入自定义 Page 命令来添加自定义页面。</p>
+                        <p>您可以添加多个相同类型的页面（例如，如果您希望用户指定多个文件夹）。</p>
+                        <p>示例：</p>
+                        <pre>
+!insertmacro MUI_PAGE_LICENSE &quot;License.rtf&quot;
+!insertmacro MUI_PAGE_COMPONENTS
+
+Var StartMenuFolder
+!insertmacro MUI_PAGE_STARTMENU &quot;Application&quot; $StartMenuFolder
+</pre>
+                        <p>使用开始菜单文件夹宏时，您将需要开始菜单文件夹页面的页面 ID。文件夹将存储在指定的变量中。</p>
+                        <p><strong>安装程序页面</strong><br />
+                            MUI_PAGE_WELCOME<br />
+                            MUI_PAGE_LICENSE <span class="parameter">文本文件</span><br />
+                            MUI_PAGE_COMPONENTS<br />
+                            MUI_PAGE_DIRECTORY<br />
+                            MUI_PAGE_STARTMENU <span class="parameter">页面ID 变量</span><br />
+                            MUI_PAGE_INSTFILES<br />
+                            MUI_PAGE_FINISH</p>
+                        <p><strong>卸载程序页面</strong><br />
+                            MUI_UNPAGE_WELCOME<br />
+                            MUI_UNPAGE_CONFIRM<br />
+                            MUI_UNPAGE_LICENSE <span class="parameter">文本文件</span><br />
+                            MUI_UNPAGE_COMPONENTS<br />
+                            MUI_UNPAGE_DIRECTORY<br />
+                            MUI_UNPAGE_INSTFILES<br />
+                            MUI_UNPAGE_FINISH</p>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_pg" src="images/open.gif"
+                                onclick="toggle('trigger_pg', 'toggle_pg');" />
+                            页面设置</h3>
+                        <div class="toggle" id="toggle_pg">
+                            <p>页面设置应用于单个页面，应在插入页面宏之前设置。相同的设置可用于安装程序和卸载程序页面。如果希望设置应用于多个页面，则需要重复设置。示例：</p>
+                            <pre>
+;添加目录页面让用户指定插件文件夹
+;将文件夹存储在 $PluginsFolder 中
+
+Var PLUGINS_FOLDER
+!define MUI_DIRECTORYPAGE_VARIABLE $PluginsFolder
+!insertmacro MUI_PAGE_DIRECTORY
+</pre>
+                            <p><p>用户界面中的所有标准文本都从语言文件加载，这些语言文件适用于 NSIS 支持的所有语言。因此，只有在您想要更改默认文本时才需要定义这些文本。</p>
+                                <p>如果参数是每种语言应不同的文本，请使用 LangString 定义语言字符串并使用 $(LangStringName) 作为值。对于多语言的许可文本，可以使用 LicenseLangString。有关多语言安装程序的更多信息，请参阅 NSIS 用户手册。</p>
+                                <p>在所有文本设置中，双引号字符 (&quot;) 应按以下形式转义：$\&quot;</p>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgg" src="images/open.gif"
+                                        onclick="toggle('trigger_pgg', 'toggle_pgg');" />
+                                    通用页面设置</h3>
+                                <div class="toggle" id="toggle_pgg">
+                                    <p><strong>MUI_PAGE_HEADER_TEXT</strong> <span class="parameter">文本</span><br />在页面标题上显示的文本。</p>
+                                    <p><strong>MUI_PAGE_HEADER_SUBTEXT</strong> <span class="parameter">文本</span><br />在页面标题上显示的子文本。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgw" src="images/open.gif"
+                                        onclick="toggle('trigger_pgw', 'toggle_pgw');" />
+                                    欢迎页面设置</h3>
+                                <div class="toggle" id="toggle_pgw">
+                                    <p><strong>MUI_WELCOMEPAGE_TITLE</strong> <span class="parameter">标题</span><br />在页面顶部显示的标题。</p>
+                                    <p><strong>MUI_WELCOMEPAGE_TITLE_3LINES</strong><br />为标题区域提供额外空间。</p>
+                                    <p><strong>MUI_WELCOMEPAGE_TEXT</strong> <span class="parameter">文本</span><br />在页面上显示的文本。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgl" src="images/open.gif"
+                                        onclick="toggle('trigger_pgl', 'toggle_pgl');" />
+                                    许可页面设置</h3>
+                                <div class="toggle" id="toggle_pgl">
+                                    <p><strong>MUI_LICENSEPAGE_TEXT_TOP</strong> <span class="parameter">文本</span><br />在页面顶部显示的文本。</p>
+                                    <p><strong>MUI_LICENSEPAGE_TEXT_BOTTOM</strong> <span class="parameter">文本</span><br />在页面底部显示的文本。</p>
+                                    <p><strong>MUI_LICENSEPAGE_BUTTON</strong> <span class="parameter">按钮文本</span><br />在"我同意"按钮上显示的文本。</p>
+                                    <p><strong>MUI_LICENSEPAGE_CHECKBOX</strong><br />显示一个用户必须勾选以同意许可条款的复选框。</p>
+                                    <div class="settings">
+                                        <p><strong>MUI_LICENSEPAGE_CHECKBOX_TEXT</strong> <span class="parameter">文本</span><br />在复选框旁边显示的文本，用于同意许可条款。</p>
+                                    </div>
+                                    <p><strong>MUI_LICENSEPAGE_RADIOBUTTONS</strong><br />显示两个单选按钮，允许用户在是否接受许可条款之间选择。</p>
+                                    <div class="settings">
+                                        <p><strong>MUI_LICENSEPAGE_RADIOBUTTONS_TEXT_ACCEPT</strong> <span class="parameter">文本</span><br />在接受许可条款的单选按钮旁边显示的文本。</p>
+                                        <p><strong>MUI_LICENSEPAGE_RADIOBUTTONS_TEXT_DECLINE</strong> <span class="parameter">文本</span><br />在拒绝许可条款的单选按钮旁边显示的文本。</p>
+                                    </div>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgc" src="images/open.gif"
+                                        onclick="toggle('trigger_pgc', 'toggle_pgc');" />
+                                    组件页面设置</h3>
+                                <div class="toggle" id="toggle_pgc">
+                                    <p><strong>MUI_COMPONENTSPAGE_TEXT_TOP</strong> <span class="parameter">文本</span><br />在页面顶部显示的文本。</p>
+                                    <p><strong>MUI_COMPONENTSPAGE_TEXT_COMPLIST</strong> <span class="parameter">文本</span><br />在组件列表旁边显示的文本。</p>
+                                    <p><strong>MUI_COMPONENTSPAGE_TEXT_INSTTYPE</strong> <span class="parameter">文本</span><br />在安装类型组合框旁边显示的文本。</p>
+                                    <p><strong>MUI_COMPONENTSPAGE_TEXT_DESCRIPTION_TITLE</strong> <span class="parameter">文本</span><br />在描述框顶部显示的文本。</p>
+                                    <p><strong>MUI_COMPONENTSPAGE_TEXT_DESCRIPTION_INFO</strong> <span class="parameter">文本</span><br />未选择区段时在描述框内显示的文本。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgd" src="images/open.gif"
+                                        onclick="toggle('trigger_pgd', 'toggle_pgd');" />
+                                    目录页面设置</h3>
+                                <div class="toggle" id="toggle_pgd">
+                                    <p><strong>MUI_DIRECTORYPAGE_TEXT_TOP</strong> <span class="parameter">文本</span><br />在页面顶部显示的文本。</p>
+                                    <p><strong>MUI_DIRECTORYPAGE_TEXT_DESTINATION</strong> <span class="parameter">文本</span><br />在目标文件夹框上显示的文本。</p>
+                                    <p><strong>MUI_DIRECTORYPAGE_VARIABLE</strong> <span class="parameter">变量</span><br />用于存储所选文件夹的变量。<br /><em>默认：$INSTDIR</em></p>
+                                    <p><strong>MUI_DIRECTORYPAGE_VERIFYONLEAVE</strong><br />文件夹无效时不禁用下一步按钮，但允许您在离开函数中使用 GetInstDirError 处理无效文件夹。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgs" src="images/open.gif"
+                                        onclick="toggle('trigger_pgs', 'toggle_pgs');" />
+                                    开始菜单文件夹页面设置</h3>
+                                <div class="toggle" id="toggle_pgs">
+                                    <p><strong>MUI_STARTMENUPAGE_TEXT_TOP</strong> <span class="parameter">文本</span><br />在页面顶部显示的文本。</p>
+                                    <p><strong>MUI_STARTMENUPAGE_TEXT_CHECKBOX</strong> <span class="parameter">文本</span><br />在禁用开始菜单文件夹创建的复选框旁边显示的文本。</p>
+                                    <p><strong>MUI_STARTMENUPAGE_DEFAULTFOLDER</strong> <span class="parameter">文件夹</span><br />默认的开始菜单文件夹。</p>
+                                    <p><strong>MUI_STARTMENUPAGE_NODISABLE</strong><br />不显示禁用创建开始菜单快捷方式的复选框。</p>
+                                    <p><strong>MUI_STARTMENUPAGE_REGISTRY_ROOT</strong> <span class="parameter">根键</span><br />
+                                        <strong>MUI_STARTMENUPAGE_REGISTRY_KEY</strong> <span class="parameter">键</span><br />
+                                        <strong>MUI_STARTMENUPAGE_REGISTRY_VALUENAME</strong> <span class="parameter">值名称</span><br />
+                                        用于存储开始菜单文件夹的注册表键。页面将使用它来记住用户偏好。您也应该在卸载程序中使用它来删除开始菜单文件夹。不要忘记在卸载时删除此键。</p>
+                                    <p>对于卸载程序，使用 MUI_STARTMENU_GETFOLDER 宏获取开始菜单文件夹：</p>
+                                    <pre>
+!insertmacro MUI_STARTMENU_GETFOLDER page_id $R0
+  Delete &quot;$SMPROGRAMS\$R0\Your Shortcut.lnk&quot;
+</pre>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgi" src="images/open.gif"
+                                        onclick="toggle('trigger_pgi', 'toggle_pgi');" />
+                                    安装页面设置</h3>
+                                <div class="toggle" id="toggle_pgi">
+                                    <p><strong>MUI_INSTFILESPAGE_FINISHHEADER_TEXT</strong> <span class="parameter">文本</span><br />安装完成时在安装页面标题上显示的文本（使用完成页面且未设置 MUI_(UN)FINISHPAGE_NOAUTOCLOSE 时不显示）。</p>
+                                    <p><strong>MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT</strong> <span class="parameter">文本</span><br />安装完成时在安装页面标题上显示的子文本（使用完成页面且未设置 MUI_(UN)FINISHPAGE_NOAUTOCLOSE 时不显示）。</p>
+                                    <p><strong>MUI_INSTFILESPAGE_ABORTHEADER_TEXT</strong> <span class="parameter">文本</span><br />安装中止时在安装页面标题上显示的文本。</p>
+                                    <p><strong>MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT</strong> <span class="parameter">文本</span><br />安装中止时在安装页面标题上显示的子文本。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgf" src="images/open.gif"
+                                        onclick="toggle('trigger_pgf', 'toggle_pgf');" />
+                                    完成页面设置</h3>
+                                <div class="toggle" id="toggle_pgf">
+                                    <p><strong>MUI_FINISHPAGE_TITLE</strong> <span class="parameter">标题</span><br />在页面顶部显示的标题。</p>
+                                    <p><strong>MUI_FINISHPAGE_TITLE_3LINES</strong><br />为标题区域提供额外空间。</p>
+                                    <p><strong>MUI_FINISHPAGE_TEXT</strong> <span class="parameter">文本</span><br />在页面上显示的文本。</p>
+                                    <p><strong>MUI_FINISHPAGE_TEXT_LARGE</strong><br />为文本区域提供额外空间（如果使用复选框）。</p>
+                                    <p><strong>MUI_FINISHPAGE_BUTTON</strong> <span class="parameter">文本</span><br />在完成按钮上显示的文本。</p>
+                                    <p><strong>MUI_FINISHPAGE_CANCEL_ENABLED</strong><br />启用取消按钮，以便用户可以跳过完成页面上显示的任何选项。</p>
+                                    <p><strong>MUI_FINISHPAGE_TEXT_REBOOT</strong> <span class="parameter">文本</span><br />询问系统重启时在完成页面上显示的文本。</p>
+                                    <p><strong>MUI_FINISHPAGE_TEXT_REBOOTNOW</strong> <span class="parameter">文本</span><br />在"立即重启"选项按钮旁边显示的文本。</p>
+                                    <p><strong>MUI_FINISHPAGE_TEXT_REBOOTLATER</strong> <span class="parameter">文本</span><br />在"稍后重启"选项按钮旁边显示的文本。</p>
+                                    <p><strong>MUI_FINISHPAGE_REBOOTLATER_DEFAULT</strong><br />将"稍后重启"选项设置为默认选项。</p>
+                                    <p><strong>MUI_FINISHPAGE_RUN</strong> <span class="parameter">exe文件</span><br />用户可以通过复选框选择运行的应用程序。文件名包含空格时无需加引号。</p>
+                                    <div class="settings">
+                                        <p><strong>MUI_FINISHPAGE_RUN_TEXT</strong> <span class="parameter">文本</span><br />在"运行程序"复选框旁边显示的文本。</p>
+                                        <p><strong>MUI_FINISHPAGE_RUN_PARAMETERS</strong> <span class="parameter">参数</span><br />要运行的应用程序的参数。不要忘记对值中的双引号进行转义（使用 $\&quot;）。</p>
+                                        <p><strong>MUI_FINISHPAGE_RUN_NOTCHECKED</strong><br />默认不选中"运行程序"复选框。</p>
+                                        <p><strong>MUI_FINISHPAGE_RUN_FUNCTION</strong> <span class="parameter">函数</span><br />调用函数而不是执行应用程序（不带参数定义 MUI_FINISHPAGE_RUN）。您可以使用该函数执行多个应用程序，或更改复选框名称并将其用于其他目的。</p>
+                                    </div>
+                                    <p><strong>MUI_FINISHPAGE_SHOWREADME</strong> <span class="parameter">文件/URL</span><br />用户可以通过复选框选择查看的文件或网站。文件名包含空格时无需加引号。</p>
+                                    <div class="settings">
+                                        <p><strong>MUI_FINISHPAGE_SHOWREADME_TEXT</strong> <span class="parameter">文本</span><br />在"显示自述文件"复选框旁边显示的文本。</p>
+                                        <p><strong>MUI_FINISHPAGE_SHOWREADME_NOTCHECKED</strong><br />默认不选中"显示自述文件"复选框。</p>
+                                        <p><strong>MUI_FINISHPAGE_SHOWREADME_FUNCTION</strong> <span class="parameter">函数</span><br />调用函数而不是显示文件（不带参数定义 MUI_FINISHPAGE_SHOWREADME）。您可以使用该函数显示多个文件，或更改复选框名称并将其用于其他目的。</p>
+                                    </div>
+                                    <p><strong>MUI_FINISHPAGE_LINK</strong> <span class="parameter">链接文本</span><br />用户可点击查看网站或文件的链接文本。</p>
+                                    <div class="settings">
+                                        <p><strong>MUI_FINISHPAGE_LINK_LOCATION</strong> <span class="parameter">文件/URL</span><br />用户可通过链接选择查看的网站或文件。文件名包含空格时无需加引号。</p>
+                                        <p><strong>MUI_FINISHPAGE_LINK_COLOR</strong> <span class="parameter">(颜色：RRGGBB 十六进制)</span><br />完成页面上链接的文本颜色。<br /><em>默认：000080</em></p>
+                                    </div>
+                                    <p><strong>MUI_FINISHPAGE_NOREBOOTSUPPORT</strong><br />禁用允许用户重启系统的页面支持。如果不使用 /REBOOTOK 标志或 SetRebootFlag，请定义此选项以节省一些空间。</p>
+                                </div>
+                                <h3>
+                                    <img class="trigger" alt="打开/关闭节" id="trigger_pgu" src="images/open.gif"
+                                        onclick="toggle('trigger_pgu', 'toggle_pgu');" />
+                                    卸载确认页面设置</h3>
+                                <div class="toggle" id="toggle_pgu">
+                                    <p><strong>MUI_UNCONFIRMPAGE_TEXT_TOP</strong> <span class="parameter">文本</span><br />在页面顶部显示的文本。</p>
+                                    <p><strong>MUI_UNCONFIRMPAGE_TEXT_LOCATION</strong> <span class="parameter">文本</span><br />在卸载位置文本框旁边显示的文本。</p>
+                                    <p><strong>MUI_UNCONFIRMPAGE_VARIABLE</strong> <span class="parameter">变量</span><br />用于存储卸载源文件夹的变量。<br /><em>默认：$INSTDIR</em></p>
+                                </div>
+                        </div>
+                    </div>
+                    <h2>4. 语言文件</h2>
+                    <div>
+                        <p>为要包含的语言插入 Modern UI 语言文件。</p>
+                        <pre>
+!insertmacro MUI_LANGUAGE &quot;English&quot;
+</pre>
+                        <p>标准 NSIS 语言文件会自动加载，无需使用 LoadLanguageFile。</p>
+                    </div>
+                    <h2>5. 保留文件</h2>
+                    <div>
+                        <p>如果您使用固实压缩，在实际安装之前需要的文件应首先存储在数据块中，因为这会使安装程序启动更快。在区段和函数之前包含这些文件的保留文件命令：</p>
+                        <pre>
+ReserveFile /plugin MyPlugin.dll
+!insertmacro MUI_RESERVEFILE_LANGDLL ;语言选择对话框
+...
+</pre>
+                    </div>
+                    <h1>页面脚本代码</h1>
+                    <div>
+                        <p>某些页面允许您显示额外信息或可用于获取用户输入。这里您可以找到使用这些功能的脚本代码。</p>
+                        <h2>组件页面描述</h2>
+                        <div>
+                            <p>Modern UI 组件页面有一个文本框，当用户将鼠标悬停在组件上时可以显示描述。如果您不想使用这些描述，请插入 MUI_COMPONENTSPAGE_NODESC 界面设置。</p>
+                            <p>要为区段设置描述，需要在 Section 命令中添加一个额外参数，作为区段的唯一标识符。此名称稍后可用于设置该区段的描述。</p>
+                            <pre>
+Section &quot;Section Name 1&quot; Section1
+   ...
+SectionEnd
+</pre>
+                            <p>在区段之后，使用以下宏设置描述：</p>
+                            <pre>
+LangString DESC_Section1 ${LANG_ENGLISH} &quot;Description of section 1.&quot;
+LangString DESC_Section2 ${LANG_ENGLISH} &quot;Description of section 2.&quot;
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${Section1} $(DESC_Section1)
+  !insertmacro MUI_DESCRIPTION_TEXT ${Section2} $(DESC_Section2)
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+</pre>
+                            <p>对于卸载程序，使用 MUI_UNFUNCTION_DESCRIPTION_BEGIN 和 MUI_UNFUNCTION_DESCRIPTION_END 宏。</p>
+                        </div>
+                        <h2>开始菜单文件夹</h2>
+                        <div>
+                            <p>将写入快捷方式的代码（使用 CreateShortcut）放在 MUI_STARTMENU_WRITE_BEGIN 和 MUI_STARTMENU_WRITE_END 宏之间：</p>
+                            <pre>
+!insertmacro MUI_STARTMENU_WRITE_BEGIN pageid
+  ...创建快捷方式...
+!insertmacro MUI_STARTMENU_WRITE_END
+</pre>
+                            <p>页面 ID 应该是用户在其上选择了要写入快捷方式的文件夹的页面 ID。</p>
+                            <p>包含文件夹的变量和页面 ID 作为页面宏的参数设置。</p>
+                        </div>
+                    </div>
+                    <h1>语言选择对话框</h1>
+                    <div>
+                        <p>如果您希望安装程序显示语言选择对话框（参见 <a href="../../Examples/Modern%20UI/MultiLanguage.nsi">MultiLanguage.nsi</a> 示例），请在 .onInit 函数中插入 MUI_LANGDLL_DISPLAY 宏：</p>
+                        <pre>
+Function .onInit
+
+  !insertmacro MUI_LANGDLL_DISPLAY
+
+FunctionEnd
+</pre>
+                        <p>此宏也可用于 un.onInit 函数。</p>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_lss" src="images/open.gif"
+                                onclick="toggle('trigger_lss', 'toggle_lss');" />
+                            所选语言的注册表存储设置</h3>
+                        <div class="toggle" id="toggle_lss">
+                            <p>要记住用户的偏好，可以定义注册表键。这些定义应在插入安装页面宏之前设置。</p>
+                            <p><strong>MUI_LANGDLL_REGISTRY_ROOT</strong> <span class="parameter">根键</span><br />
+                                <strong>MUI_LANGDLL_REGISTRY_KEY</strong> <span class="parameter">键</span><br />
+                                <strong>MUI_LANGDLL_REGISTRY_VALUENAME</strong> <span class="parameter">值名称</span><br />
+                                用于存储语言的注册表键。用户的偏好将被记住。您也可以在卸载程序中使用它来显示正确的语言。不要忘记在卸载程序中删除此键。</p>
+                            <p>对于卸载程序，在 un.onInit 中插入 MUI_UNGETLANGUAGE 宏以获取存储的语言偏好：</p>
+                            <pre>
+Function un.onInit
+
+  !insertmacro MUI_UNGETLANGUAGE
+
+FunctionEnd
+</pre>
+                        </div>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_lsin" src="images/open.gif"
+                                onclick="toggle('trigger_lsin', 'toggle_lsin');" />
+                            选择对话框的界面设置</h3>
+                        <div class="toggle" id="toggle_lsin">
+                            <p>要自定义语言选择对话框界面，在插入 MUI_LANGDLL_DISPLAY 宏之前使用这些定义。</p>
+                            <p><strong>MUI_LANGDLL_WINDOWTITLE</strong> <span class="parameter">文本</span><br />语言选择对话框的窗口标题。</p>
+                            <p><strong>MUI_LANGDLL_INFO</strong> <span class="parameter">文本</span><br />在语言选择对话框上显示的文本。</p>
+                            <p><strong>MUI_LANGDLL_ALWAYSSHOW</strong><br />始终显示语言选择对话框，即使语言已存储在注册表中。注册表中存储的语言将被默认选中。</p>
+                            <p><strong>MUI_LANGDLL_ALLLANGUAGES</strong><br />始终显示所有可用语言，不根据代码页过滤。</p>
+                        </div>
+                    </div>
+                    <h1>自定义页面</h1>
+                    <div>
+                        <p>如果您想向安装程序添加自定义页面，可以在页面宏之间插入自己的页面命令。</p>
+                        <pre>
+!insertmacro MUI_PAGE_WELCOME
+Page custom FunctionName ;自定义页面
+!insertmacro MUI_PAGE_COMPONENTS
+
+;卸载程序
+!insertmacro MUI_UNPAGE_CONFIRM
+UninstPage custom un.FunctionName ;自定义页面
+!insertmacro MUI_UNPAGE_INSTFILES
+</pre>
+                        <p>使用 MUI_HEADER_TEXT 宏在页面函数中设置页面标题上的文本：</p>
+                        <pre>
+LangString PAGE_TITLE ${LANG_ENGLISH} &quot;Title&quot;
+LangString PAGE_SUBTITLE ${LANG_ENGLISH} &quot;Subtitle&quot;
+
+Function CustomPageFunction
+  !insertmacro MUI_HEADER_TEXT $(PAGE_TITLE) $(PAGE_SUBTITLE)
+  nsDialogs::...
+  ...
+FunctionEnd
+</pre>
+                    </div>
+                    <h1>自定义函数</h1>
+                    <div>
+                        <p>NSIS 提供的界面函数，如 .onGUIInit 函数和页面函数，由 Modern UI 自动包含，并填充了支持新界面功能的代码。如果您想向这些函数添加额外的代码，请在脚本中创建一个带有自定义脚本代码的函数，并使用 Modern UI 函数调用它们。</p>
+                        <p>示例：</p>
+                        <pre class="text">
+!define MUI_CUSTOMFUNCTION_GUIINIT myGuiInit
+
+Function myGUIInit
+  ...
+FunctionEnd</pre>
+                        <p>Modern UI 页面也可以使用自定义函数进行自定义。</p>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_cfg" src="images/open.gif"
+                                onclick="toggle('trigger_cfg', 'toggle_cfg');" />
+                            通用自定义函数</h3>
+                        <div class="toggle" id="toggle_cfg">
+                            <p>这些定义应在插入语言宏之前设置。</p>
+                            <p><strong>MUI_CUSTOMFUNCTION_GUIINIT</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_CUSTOMFUNCTION_UNGUIINIT</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_CUSTOMFUNCTION_ABORT</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_CUSTOMFUNCTION_UNABORT</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_CUSTOMFUNCTION_ONMOUSEOVERSECTION</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_CUSTOMFUNCTION_UNONMOUSEOVERSECTION</strong> <span class="parameter">函数</span></p>
+								<p>鼠标悬停函数仅在使用描述宏 (MUI_FUNCTION_DESCRIPTION_BEGIN) 时可用。当不使用组件页面描述时，必须使用常规的 .onMouseOverSection 和 un.onMouseOverSection。</p>
+                        </div>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_cfpg" src="images/open.gif"
+                                onclick="toggle('trigger_cfpg', 'toggle_cfpg');" />
+                            页面自定义函数</h3>
+                        <div class="toggle" id="toggle_cfpg">
+                            <p>这些定义应在插入页面宏之前设置。</p>
+                            <p><strong>MUI_PAGE_CUSTOMFUNCTION_PRE</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_PAGE_CUSTOMFUNCTION_SHOW</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_PAGE_CUSTOMFUNCTION_LEAVE</strong> <span class="parameter">函数</span><br />
+                                <strong>MUI_PAGE_CUSTOMFUNCTION_DESTROYED</strong> <span class="parameter">函数</span><br />
+                            </p>
+                            <p>pre 函数首先被调用，允许您初始化变量或决定是否应跳过该页面。然后调用 show 函数，可用于自定义界面。最后，可以在 leave 函数中验证用户输入。NSIS 用户手册提供了有关这些函数的更多信息。</p>
+                            <p>在 show 函数中，页面上所有控件的窗口句柄可以从 Modern UI 变量中获取。变量名称列表尚未提供。目前，请参考 Modern UI 2 的源文件。变量声明可以在特定页面头文件的前几行中找到。</p>
+                            <p>destroyed 函数在外部/插件页面被销毁后调用。</p>
+                        </div>
+                    </div>
+                    <h1>
+                        <a name="examples" id="examples">示例脚本</a></h1>
+                    <div>
+                        <p>基础：<a href="../../Examples/Modern%20UI/Basic.nsi">Basic.nsi</a><br />
+                            欢迎/完成页面：<a href="../../Examples/Modern%20UI/WelcomeFinish.nsi">WelcomeFinish.nsi</a><br />
+                            多语言：<a href="../../Examples/Modern%20UI/MultiLanguage.nsi">MultiLanguage.nsi</a><br />
+                            标题图像：<a href="../../Examples/Modern%20UI/HeaderBitmap.nsi">HeaderBitmap.nsi</a><br />
+                            开始菜单文件夹页面：<a href="../../Examples/Modern%20UI/StartMenu.nsi">StartMenu.nsi</a></p>
+                    </div>
+                    <h1>致谢</h1>
+                    <div>
+                        <p>编写：Joost Verburg。<br />
+                            图标设计：Nikos Adamamas（即 adni18）。<br />
+                            感谢 Amir Szekely（即 KiCHiK）在 NSIS 上的工作使这一切成为可能。</p>
+                    </div>
+                    <h1>许可证</h1>
+                    <div>
+                        <p>zlib/libpng 许可证适用于 Modern UI。</p>
+                        <h3>
+                            <img class="trigger" alt="打开/关闭节" id="trigger_lic" src="images/open.gif"
+                                onclick="toggle('trigger_lic', 'toggle_lic');" />
+                            许可条款</h3>
+                        <div class="toggle" id="toggle_lic">
+                            <pre>
+Copyright &copy; 2002-2026 Joost Verburg
+
+本软件按"原样"提供，不作任何明示或默示的保证。
+在任何情况下，作者均不对因使用本软件而产生的任何损害承担责任。
+
+允许任何人将本软件用于任何目的，包括商业应用，
+并可自由修改和重新分发，但须遵守以下限制：
+
+1. 不得歪曲本软件的来源；您不得声称您编写了原始软件。
+   如果您在产品中使用本软件，欢迎在产品文档中致谢，
+   但并非强制要求。
+2. 修改过的版本必须明确标注，不得被歪曲为原始软件。
+3. 不得从任何发行版中删除或修改此声明。
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

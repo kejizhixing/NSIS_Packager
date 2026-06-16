@@ -1,0 +1,385 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="zh-CN">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>多用户头文件 (MultiUser.nsh)</title>
+    <style type="text/css">
+:root { color-scheme: light dark; }
+html, body { font-family: Verdana, Arial, Helvetica, sans-serif; font-weight: normal; color: #050505; background-color: #fefefe; }
+html { font-size: 0.9em; }
+body { font-size: 1em; font-size: 1rem; }
+pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+pre, pre code {background-color: #f6f6f6;  }
+tr:nth-child(odd) { background-color: #fafafa; }
+table, tr, td { border: 1px solid #dddddd; border-collapse: collapse; }
+td { padding: 0.3em; vertical-align: top; }
+
+@media (prefers-color-scheme: dark) {
+html, body { color: #eeeeee; background-color: #161616; }
+a, a:link, a:visited, a:active { color: #79b; } a:hover { color: #3ad; }
+pre, pre code {background-color: #202020; }
+table, tr, td { border-color: #202020; }
+tr:nth-child(odd) { background-color: #181818; }
+}
+    </style>
+</head>
+<body>
+    <h1>多用户头文件 (MultiUser.nsh)</h1>
+    <p><i>多用户 Windows 环境的安装程序配置</i></p>
+    <h2>目录</h2>
+    <ul>
+        <li><a href="#introduction">简介</a></li>
+        <li><a href="#executionlevel">初始化和执行级别</a>
+        <li><a href="#installationmode">安装模式</a>
+        <li><a href="#examples">示例</a>
+    </ul>
+    <h2><a name="introduction"></a>简介</h2>
+    <p>
+        现代 Windows 版本支持单台计算机上的多个用户账户，每个
+        账户具有不同的权限。出于安全原因，应用程序的权限
+        也可以受到限制。对于安装程序，<i>执行级别</i>和<i>安装模式</i>
+        非常重要。执行级别决定了安装程序应用程序的权限。
+        例如，要安装硬件驱动程序，需要管理员权限。
+        应用程序也可以为单个用户或为计算机上的所有用户安装，
+        这由安装模式决定。为所有用户安装
+        比单用户安装需要更高的执行级别。
+        MultiUser.nsh 头文件提供了自动处理所有这些
+        与用户账户和安装程序权限相关方面的功能。</p>
+    <p>
+        请注意，所有设置需要在包含 MultiUser.nsh 头文件之前设置。</p>
+    <h2>初始化和<a name="executionlevel"></a>执行级别&nbsp;</h2>
+    <p>
+        在包含 MultiUser.nsh 文件之前，MULTIUSER_EXECUTIONLEVEL 定义应
+        根据所需的执行级别设置为以下值之一：</p>
+    <table>
+        <tr>
+            <td>
+                <b>值</b>
+            </td>
+            <td>
+                <b>描述</b>
+            </td>
+            <td>
+                <b>典型应用</b>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Admin
+            </td>
+            <td>
+                需要管理员权限
+            </td>
+            <td>
+                访问所有用户账户的数据
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Power
+            </td>
+            <td>
+                需要 Power User 权限<br>
+                （Power Users 在 Windows Vista 中已不复存在。对于 Vista，这等同于 Admin）
+            </td>
+            <td>
+                为所有用户安装（写入 &quot;Program Files&quot; 或 HKLM 注册表
+                键），驱动程序安装
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Highest
+            </td>
+            <td>
+                请求当前用户可获得的最高执行级别
+            </td>
+            <td>
+                可以按机器或按用户安装的混合模式安装程序
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Standard
+            </td>
+            <td>
+                不需要特殊权限
+            </td>
+            <td>
+                仅为当前用户安装
+            </td>
+        </tr>
+    </table>
+    <p>
+        在 .onInit 和 un.onInit 函数中插入 MULTIUSER_INIT 和 MULTIUSER_UNINIT 宏
+        以验证这些权限。如果脚本中未创建卸载程序，
+        请定义 MULTIUSER_NOUNINSTALL。</p>
+        <pre><code>!define MULTIUSER_EXECUTIONLEVEL Highest
+;!define MULTIUSER_NOUNINSTALL ;如果未创建卸载程序请取消注释
+!include MultiUser.nsh
+
+...
+
+Function .onInit
+  !insertmacro MULTIUSER_INIT
+FunctionEnd
+
+Function un.onInit
+  !insertmacro MULTIUSER_UNINIT
+FunctionEnd</code></pre>
+    <p>
+        能否获得所需的权限取决于启动安装程序的用户：</p>
+    <ul>
+        <li>Windows NT 4/2000/XP/2003 给予安装程序与用户本身相同的权限。
+            如果用户权限不足（例如，需要 Admin 级别
+            但用户没有管理员权限），宏将显示错误
+            消息并退出安装程序。但是，可以手动使用
+            管理员账户运行安装程序。</li>
+        <li>Windows Vista 默认限制所有应用程序的权限。根据
+            请求的执行级别，MultiUser.nsh 将设置 RequestExecutionLevel 标志
+            以请求权限。用户将被要求确认，并（如有必要）
+            提供管理员密码。</li>
+        <li>Windows 95/98/Me 不对用户或应用程序设置任何限制。管理员
+            权限始终可用。</li>
+    </ul>
+    <p>
+        建议在需要用户交互的宏之前插入这些初始化宏。
+        例如，如果安装程序将因为用户账户没有
+        所需权限而退出，那么询问用户安装程序语言是没有意义的。
+        插入宏后，变量 $MultiUser.Privileges
+        将包含当前执行级别（Admin、Power、User 或 Guest）。</p>
+    <p>
+        以下附加设置可用于自定义初始化：</p>
+    <table>
+        <tr>
+            <td><b>设置</b></td>
+            <td><b>描述</b></td>
+        </tr>
+        <tr>
+            <td>
+                MULTIUSER_INIT_TEXT_ADMINREQUIRED
+            </td>
+            <td>
+                需要管理员权限但不可用时显示的错误消息。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                MULTIUSER_INIT_TEXT_POWERREQUIRED
+            </td>
+            <td>
+                需要 Power User 权限但不可用时显示的错误消息。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                MULTIUSER_INIT_TEXT_ALLUSERSNOTPOSSIBLE
+            </td>
+            <td>
+                由于命令行上的安装模式设置（见下文）需要管理员或 Power User 权限
+                但不可用时显示的错误消息。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                MULTIUSER_USE_PROGRAMFILES64
+            </td>
+            <td>
+                使用 $PROGRAMFILES64 代替 $PROGRAMFILES 作为默认的所有用户目录。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                MULTIUSER_INIT_FUNCTIONQUIT<br>
+                MULTIUSER_INIT_UNFUNCTIONQUIT
+            </td>
+            <td>
+                当安装程序因权限不足而关闭时要调用的自定义函数。
+            </td>
+        </tr>
+    </table>
+    <h2><a name="installationmode"></a>安装模式</h2>
+    <p>
+        如前所述，应用程序既可以为单个用户安装，也可以为
+        计算机上的所有用户安装。为所有用户安装的应用程序通常安装在
+        Program Files 文件夹中，并出现在每个用户的开始菜单中。相反，
+        为单个用户安装的应用程序通常安装在本地 Application Data
+        文件夹中，并且只出现在安装该应用程序的用户的开始菜单中。</p>
+    <p>
+        默认情况下，如果管理员或 Power User 权限可用，MultiUser.nsh 将设置安装模式为按机器安装
+        （如果执行级别设置为 Admin 或 Power 则始终如此，如果设置为 Highest 则取决于
+        用户账户）。对于 Standard 执行级别，安装将始终
+        针对单个用户。在 Windows 95/98/Me 上，单用户安装不可行，将执行按机器安装。</p>
+    <p>
+        以下设置可用于更改默认安装模式：
+        <table>
+            <tr>
+                <td><b>设置</b></td>
+                <td><b>描述</b></td>
+            </tr>
+            <tr>
+                <td>
+                    MULTIUSER_INSTALLMODE_DEFAULT_CURRENTUSER
+                </td>
+                <td>
+                    将默认设置为按用户安装，即使有按机器安装的权限
+                    可用。
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_KEY MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_VALUENAME
+                </td>
+                <td>
+                    安装期间在 HKCU 或 HKLM 中创建的非空注册表键。
+                    默认安装模式将根据键的位置自动设置为先前
+                    选择的模式。
+                </td>
+            </tr>
+        </table>
+        <p>
+            初始化后，变量 $MultiUser.InstallMode 将包含当前
+            安装模式（AllUsers 或 CurrentUser）。
+        </p>
+        <h3>混合模式安装</h3>
+        <p>
+            对于 Admin 和 Power 级别，既可以按机器安装也可以按用户安装。
+            如果设置了 Highest 级别且用户是管理员或 Power User，
+            两种选项也都可用。</p>
+        <p>
+            通常让用户在这些选项之间选择是件好事。对于
+            Modern UI 版本 2 的用户，提供了一个页面询问用户
+            安装模式。要使用此页面，请在包含 MultiUser.nsh 之前定义 MULTIUSER_MUI。
+            然后，MULTIUSER_PAGE_INSTALLMODE 宏可以像普通的 Modern
+            UI 页面一样使用（此页面在运行 Windows 95/98/Me 时会自动跳过）：</p>
+        <pre><code>!define MULTIUSER_EXECUTIONLEVEL Highest
+<b>!define MULTIUSER_MUI</b>
+!define MULTIUSER_INSTALLMODE_COMMANDLINE
+!include MultiUser.nsh
+!include MUI2.nsh
+
+<b>!insertmacro MULTIUSER_PAGE_INSTALLMODE</b>
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE English
+
+...
+
+Function .onInit
+  !insertmacro MULTIUSER_INIT
+FunctionEnd
+
+Function un.onInit
+  !insertmacro MULTIUSER_UNINIT
+FunctionEnd</code></pre>
+        <p>
+            此示例中还出现的 MULTIUSER_INSTALLMODE_COMMANDLINE 设置
+            允许使用 /AllUsers 或 /CurrentUser 命令行
+            参数设置安装模式。这对于静默安装特别有用。</p>
+        <p>
+            以下设置可用于自定义页面上的文本（除了
+            常规的 Modern UI 页面设置）：</p>
+        <table>
+            <tr>
+                <td><b>设置</b></td>
+                <td><b>描述</b></td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODEPAGE_TEXT_TOP</td>
+                <td>页面顶部显示的文本。</td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODEPAGE_TEXT_ALLUSERS</td>
+                <td>按机器安装单选按钮上显示的文本。</td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODEPAGE_TEXT_CURRENTUSER</td>
+                <td>按用户安装单选按钮上显示的文本。</td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODEPAGE_SHOWUSERNAME</td>
+                <td>将用户名附加到按用户安装单选按钮。</td>
+            </tr>
+        </table>
+        <h3>安装模式初始化</h3>
+        <p>
+            SetShellVarContext 标志（决定了例如快捷方式的文件夹，如
+            $DESKTOP）会根据安装模式自动设置。此外，
+            以下设置可用于在安装模式初始化时执行附加操作：</p>
+        <table>
+            <tr>
+                <td><b>设置</b></td>
+                <td><b>描述</b></td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODE_INSTDIR</td>
+                <td>
+                    安装应用程序的文件夹名称，不含路径。此文件夹
+                    对于按机器安装将位于 Program Files 中，对于按用户安装将位于
+                    本地 Application Data 文件夹中（如果支持）。
+                </td>
+            </tr>
+            <tr>
+                <td>MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_KEY MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_VALUENAME</td>
+                <td>
+                    用于获取先前存储的安装文件夹的注册表键。它将
+                    从 HKCU（按用户）或 HKLM（按机器）检索。
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    MULTIUSER_INSTALLMODE_FUNCTION<br>
+                    MULTIUSER_INSTALLMODE_UNFUNCTION
+                </td>
+                <td>
+                    在安装模式初始化期间调用的自定义函数，
+                    用于设置取决于模式的附加安装程序设置
+                </td>
+        </table>
+        <p>
+            要手动设置安装模式，请调用以下四个函数之一：</p>
+        <table>
+            <tr>
+                <td>
+                    <b>函数名称</b>
+                </td>
+                <td>
+                    <b>安装模式</b>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    MultiUser.InstallMode.AllUsers
+                </td>
+                <td>
+                    安装程序：按机器安装
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    MultiUser.InstallMode.CurrentUser
+                    <td>
+                        安装程序：按用户安装
+                    </td>
+            </tr>
+            <tr>
+                <td>
+                    un.MultiUser.InstallMode.AllUsers<td>
+                        卸载程序：按机器安装
+                    </td>
+            </tr>
+            <tr>
+                <td>
+                    un.MultiUser.InstallMode.CurrentUser<td>
+                        卸载程序：按用户安装
+                    </td>
+            </tr>
+        </table>
+
+    <h2><a name="examples"></a>示例</h2>
+    基本示例：<a href="../../Examples/MultiUser.nsi">MultiUser.nsi</a><br />
+</body>
+</html>

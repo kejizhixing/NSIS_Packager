@@ -1,0 +1,119 @@
+拨号器插件
+-----------
+
+作者：Amir Szekely（即 KiCHiK）
+说明文档：Joost Verburg
+
+NSIS 的 Dialer 插件提供五个与互联网连接相关的函数。
+
+如需从互联网下载文件，请使用 NSISdl 插件。
+
+用法
+----
+
+使用示例：
+
+ClearErrors           ;清除错误标志
+Dialer::FunctionName  ;调用 Dialer 函数
+IfErrors "" +3        ;检查错误
+  MessageBox MB_OK "功能不可用"
+  Quit
+Pop $R0               ;从堆栈获取返回值
+MessageBox MB_OK $R0  ;显示返回值
+
+示例函数
+--------
+
+; ConnectInternet（使用 Dialer 插件）
+; 作者：Joost Verburg
+;
+; 此函数尝试在无可用连接时建立互联网连接。如果您不确定使用
+; 安装程序的系统是否有活动的互联网连接，请在使用 NSISdl
+; 下载文件之前调用此函数。
+;
+; 此函数需要 Internet Explorer 3，但如果未安装 IE3，
+; 则会要求手动连接。
+
+Function ConnectInternet
+
+  Push $R0
+
+    ClearErrors
+    Dialer::AttemptConnect
+    IfErrors noie3
+
+    Pop $R0
+    StrCmp $R0 "online" connected
+      MessageBox MB_OK|MB_ICONSTOP "无法连接到互联网。"
+      Quit ;移除此行可使错误不致命
+
+    noie3:
+
+    ; 未安装 IE3
+    MessageBox MB_OK|MB_ICONINFORMATION "请现在连接到互联网。"
+
+    connected:
+
+  Pop $R0
+
+FunctionEnd
+
+函数列表
+--------
+
+如果某个函数在系统上不可用，将设置错误标志。
+
+* AttemptConnect
+
+  如果系统尚未连接，则尝试建立互联网连接。
+
+  online - 已连接 / 连接成功
+  offline - 连接失败
+
+  需要 Internet Explorer 3 或更高版本
+
+* AutodialOnline
+
+  如果系统尚未连接到互联网，则使调制解调器自动拨打默认的
+  互联网连接。如果系统未设置为自动连接，则会提示用户。
+
+  返回值：
+
+  online - 已连接 / 连接成功
+  offline - 连接失败
+
+  需要 Internet Explorer 4 或更高版本
+
+* AutodialUnattended
+
+  如果系统尚未连接到互联网，则使调制解调器自动拨打默认的
+  互联网连接。不会提示用户。
+
+  返回值：
+
+  online - 已连接 / 连接成功
+  offline - 连接失败
+
+  需要 Internet Explorer 4 或更高版本
+
+* AutodialHangup
+
+  断开自动拨号连接。
+
+  返回值：
+
+  success - 断开成功
+  failure - 断开失败
+
+  需要 Internet Explorer 4 或更高版本
+
+* GetConnectedState
+
+  检查系统是否已连接到互联网。
+
+  返回值：
+
+  online - 系统在线
+  offline - 系统离线
+
+  需要 Internet Explorer 4 或更高版本

@@ -1,0 +1,57 @@
+服务管理插件
+
+用法：
+--------
+Services::startService "ServiceName"   # 启动服务
+Pop $var
+# 1 - 成功
+# 0 - 失败
+注：超时时间为10秒。每100毫秒检测一次，最多检测100次。
+
+Services::stopService "ServiceName"    # 停止服务
+Pop $var
+# 1 - 成功
+# 0 - 失败
+注：超时时间为10秒。每100毫秒检测一次，最多检测100次。
+
+Services::existsService "ServiceName"  # 服务是否存在
+Pop $var
+# 1 - 存在
+# 0 - 不存在
+
+Services::installService "ServiceName" "DisplayName" "BinaryPath" "ServiceType" "StartType"   # 安装服务
+Pop $var
+# 1 - 成功
+# 0 - 失败
+
+* ServiceType (必选其一)：
+!define SERVICE_KERNEL_DRIVER       0x00000001
+!define SERVICE_FILE_SYSTEM_DRIVER  0x00000002
+!define SERVICE_WIN32_OWN_PROCESS   0x00000010
+!define SERVICE_WIN32_SHARE_PROCESS 0x00000020
+
+* StartType (必选其一)：
+!define SERVICE_BOOT_START          0x00000000
+!define SERVICE_SYSTEM_START        0x00000001
+!define SERVICE_AUTO_START          0x00000002
+!define SERVICE_DEMAND_START        0x00000003
+!define SERVICE_DISABLED            0x00000004
+
+例如：
+Services::installService "ShareSvc" "Share Service" `"$INSTDIR\sharesvc.exe"` ${SERVICE_WIN32_OWN_PROCESS} ${SERVICE_AUTO_START}
+Pop $var
+
+Services::removeService "ServiceName"     # 删除服务
+Pop $var
+# 1 - 成功
+# 0 - 失败
+
+Services::isServiceRunning "ServiceName"  # 服务是否正在运行
+Pop $var
+# 1 - 运行
+# 0 - 未运行
+
+Services::isServiceStopped "ServiceName"  # 服务是否已经停止
+Pop $var
+# 1 - 已停止
+# 0 - 未停止

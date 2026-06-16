@@ -1,0 +1,893 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>InstallOptions 2</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type="text/css">
+        /*<![CDATA[*/
+        html, body { font-family: Verdana, Arial, Helvetica, sans-serif; color: #000000; background-color: #ffffff; }
+        html { font-size: 0.80em; }
+        body { font-size: 1em; font-size: 1rem; }
+        pre, code { font-family: Courier New, Courier, monospace,serif; font-size: 100%; }
+        body
+        {
+            padding:1.5em 0; margin:0;
+            background-color: #F0F0F0;
+            font-family: Verdana, Arial, Helvetica, sans-serif;
+            font-weight: normal;
+            text-align: left;
+        }
+        p, li
+        {
+            font-size: 100%;
+        }
+        .center
+        {
+            text-align: center;
+        }
+        table
+        {
+            margin: auto;
+            font-size: 100%;
+            background-color: #FFFFFF;
+        }
+        .maintable
+        {
+            border: 2px solid #376EAB;
+            width: 90%;
+        }
+        .parameter
+        {
+            font-weight: bold;
+            color: #6586AC;
+        }
+        h1
+        {
+            font-size: 140%;
+            color: #333333;
+            font-weight: normal;
+            text-align: center;
+            margin-top: 1.5em;
+        }
+        h2
+        {
+            font-size: 130%;
+            color: #7A7272;
+            font-weight: normal;
+        }
+        h3
+        {
+            font-size: 120%;
+            font-weight: bold;
+            color: #303030;
+        }
+        div
+        {
+            margin: 1.1em;
+        }
+        a:link, a:visited, a:active
+        {
+            color: #294F75;
+            text-decoration: none;
+        }
+        a:hover
+        {
+            color: #182634;
+            text-decoration: underline;
+        }
+        .subtable
+        {
+            border: 0px;
+            margin-left: 1.3em;
+            margin-right: 1.3em;
+        }
+        .lefttable
+        {
+            background-color: #CCCCCC;
+            vertical-align: top;
+        }
+        .righttable
+        {
+            background-color: #EEEEEE;
+            vertical-align: top;
+        }
+        /*]]>*/</style>
+</head>
+<body>
+    <table width="750" class="maintable" cellspacing="0" cellpadding="0" align="center">
+        <tr>
+            <td>
+                <h1>
+                    InstallOptions 2</h1>
+                <div>
+                    <p>
+                        InstallOptions 插件已弃用。对于新脚本，建议
+                        改用新的 nsDialogs 插件。</p>
+                </div>
+                <div>
+                    <h2 id="intro">
+                        简介</h2>
+                    <div>
+                        <p>
+                            InstallOptions 是一个 NSIS 插件，允许您为 NSIS
+                            安装程序创建自定义页面，以提示用户提供额外信息。</p>
+                        <p>
+                            InstallOptions 创建的对话框基于 INI 文件，这些文件定义了对话框上的控件
+                            及其属性。这些 INI 文件可以在脚本中修改，
+                            以在运行时调整对话框。</p>
+                        <p>
+                            INI 文件的格式在 <a href="http://en.wikipedia.org/wiki/Ini_file">
+                                Wikipedia 文章</a>中描述。</p>
+                    </div>
+                    <h2 id="ini">
+                        INI 文件结构</h2>
+                    <div>
+                        <p>
+                            INI 文件有一个必需的节（Section）。此节包括要创建的控件数量
+                            以及常规窗口属性。INI 文件还包括
+                            可变数量的 Field 节，用于创建要显示的控件。</p>
+                        <p>
+                            必需的节名为 &quot;<em>Settings</em>&quot;。它可以包含
+                            以下值：</p>
+                        <table class="subtable">
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>NumFields</strong></td>
+                                <td class="lefttable">
+                                    <em>（必需）</em></td>
+                                <td class="righttable">
+                                    要在对话框窗口中显示的控制元素数量。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Title</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果指定，提供设置标题栏的文本。否则，标题栏文本
+                                    不更改。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>CancelEnabled</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果指定，覆盖 NSIS 设置并启用或禁用取消按钮。
+                                    如果设置为 1，取消按钮将被启用。如果设置为 0，取消按钮将
+                                    被禁用。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>CancelShow</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果指定，覆盖 NSIS 设置并显示或隐藏取消按钮。
+                                    如果设置为 1，取消按钮将被显示。如果设置为 0，取消按钮将被隐藏。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>BackEnabled</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果指定，覆盖 NSIS 设置并启用或禁用后退按钮。
+                                    如果设置为 1，后退按钮将被启用。如果设置为 0，后退按钮将
+                                    被禁用。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>CancelButtonText</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    覆盖取消按钮的文本。如果未指定，取消按钮文本
+                                    将不更改。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>NextButtonText</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    覆盖下一步按钮的文本。如果未指定，下一步按钮文本将
+                                    不更改。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>BackButtonText</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    覆盖后退按钮的文本。如果未指定，后退按钮文本将
+                                    不更改。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Rect</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    覆盖要运行的默认矩形 ID。这将使 IO 根据
+                                    不同于 NSIS 对话框矩形的矩形调整自身大小。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>RTL</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果指定为 1，对话框将被镜像，所有文本将右对齐。
+                                    INSTALLOPTIONS_EXTRACT 宏会自动根据 NSIS 字符串 $(^RTL)
+                                    给出的当前安装程序语言将此字段设置为正确的值。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>State</strong></td>
+                                <td class="lefttable">
+                                    <em>（输出）</em></td>
+                                <td class="righttable">
+                                    这不是您需要自己提供的内容，而是由 InstallOptions 在调用您的
+                                    自定义页面验证函数之前设置的，值为用户按下的
+                                    自定义 Button 控件（或其他带有 Notify 标志的控件）的
+                                    字段编号（如果有）。</td>
+                            </tr>
+                        </table>
+                        <p>
+                            每个 Field 节的标题为 &quot;Field #&quot;，其中 # 必须是从 1 到
+                            NumFields 的连续数字。每个 Field 节可以包含以下值：</p>
+                        <table class="subtable">
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Type</strong></td>
+                                <td class="lefttable">
+                                    <em>（必需）</em></td>
+                                <td class="righttable">
+                                    要创建的控件类型。有效值为 &quot;<em>Label</em>&quot;、&quot;<em>Text</em>&quot;、
+                                    &quot;<em>Password</em>&quot;、&quot;<em>Combobox</em>&quot;、&quot;<em>DropList</em>&quot;、
+                                    &quot;<em>Listbox</em>&quot;、&quot;<em>CheckBox</em>&quot;、&quot;<em>RadioButton</em>&quot;、
+                                    &quot;<em>FileRequest</em>&quot;、&quot;<em>DirRequest</em>&quot; &quot;<em>Icon</em>&quot;、
+                                    &quot;<em>Bitmap</em>&quot;、&quot;<em>GroupBox</em>&quot;、&quot;<em>HLine</em>&quot;、
+                                    &quot;<em>VLine</em>&quot;、&quot;<em>Link</em>&quot; 或 &quot;<em>Button</em>&quot;。<br />
+                                    <br />
+                                    &quot;<em>Label</em>&quot; 用于显示静态文本（例如文本框的标题）。<br />
+                                    &quot;<em>Text</em>&quot; 和 &quot;<em>Password</em>&quot; 接受用户的文本输入。
+                                    &quot;<em>Password</em>&quot; 用 * 字符掩盖输入。<br />
+                                    &quot;<em>Combobox</em>&quot; 允许用户输入不在弹出列表中的文本，
+                                    &quot;<em>Droplist</em>&quot; 只允许选择列表中的项目。<br />
+                                    &quot;<em>Listbox</em>&quot; 显示多个项目，可以可选地允许
+                                    用户选择多个项目。<br />
+                                    &quot;<em>CheckBox</em>&quot; 控件显示带标签的复选框。<br />
+                                    &quot;<em>RadioButton</em>&quot; 控件显示带标签的单选按钮。<br />
+                                    &quot;<em>FileRequest</em>&quot; 控件显示一个文本框和一个浏览按钮。
+                                    单击浏览按钮将显示文件请求对话框，用户可以浏览
+                                    选择文件。<br />
+                                    &quot;<em>DirRequest</em>&quot; 控件显示一个文本框和一个浏览按钮。
+                                    单击浏览按钮将显示目录请求对话框，用户可以浏览
+                                    选择目录。<br />
+                                    &quot;<em>Icon</em>&quot; 控件显示一个图标。使用空白 Text 以使用安装程序图标。<br />
+                                    &quot;<em>Bitmap</em>&quot; 控件显示一个位图。<br />
+                                    &quot;<em>GroupBox</em>&quot; 控件显示一个用于分组控件的框架。<br />
+                                    &quot;<em>HLine</em>&quot; 控件显示一条水平线用于分隔控件。<br />
+                                    &quot;<em>VLine</em>&quot; 控件显示一条垂直线用于分隔控件。<br />
+                                    &quot;<em>Link</em>&quot; 控件显示一个静态热文本。当用户单击
+                                    控件时，<strong>State</strong> 的内容（例如 http://...）将
+                                    使用 ShellExecute 执行。或者 <strong>State</strong> 可以省略，
+                                    使用 <em>NOTIFY</em> 标志来调用您的 NSIS 脚本。有关更多信息，
+                                    请参见下面的 &quot;<em>NOTIFY</em>&quot; 标志。<br />
+                                    &quot;<em>Button</em>&quot; 控件显示一个可按下的按钮，其使用方式
+                                    与上面的 &quot;<em>Link</em>&quot; 控件相同。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Text</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    指定标签、复选框或单选按钮控件的标题。对于 DirRequest
+                                    控件，这指定浏览对话框的标题。对于图标和位图控件，
+                                    这指定图像的路径。<br />
+                                    <br />
+                                    <strong>注意：</strong>对于标签，\r\n 将被转换为换行。要在
+                                    文本中使用反斜杠，您必须使用另一个反斜杠进行转义 - \\。
+                                    下面<a href="#escaping">描述</a>了用于在与此格式之间转换文本的 NSIS 函数。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>State</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    指定控件的状态。当用户关闭窗口时，此值会被更新，
+                                    因此您可以从 NSIS 中读取它。对于编辑文本和目录及文件请求框，
+                                    这是指定的字符串。对于单选按钮和复选框，这可以是
+                                    '0' 或 '1'（分别表示未选中或选中）。对于列表框、组合框和下拉列表，
+                                    这是以管道符 ('|') 分隔的选中项目。对于链接和按钮，
+                                    这可以指定要通过 ShellExecute 执行或打开的内容。<br />
+                                    <br />
+                                    <strong>注意：</strong>对于带有 MULTILINE 标志的 Text 字段，\r\n 将被转换
+                                    为换行。要在文本中使用反斜杠，您必须使用另一个
+                                    反斜杠进行转义 - \\。下面<a href="#escaping">描述</a>了用于在与此格式之间转换文本的 NSIS 函数。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>ListItems</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    要在组合框、下拉列表或列表框中显示的项目列表。<br />
+                                    这是一行文本，每个项目由管道字符 '|' 分隔。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>MaxLen</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    对选定的控件进行验证，以限制文本的最大长度。<br />
+                                    如果用户指定的文本超过此值，当他们单击
+                                    &quot;OK&quot; 时将出现消息框，并且对话框不会被关闭。<br />
+                                    您不应在 &quot;<em>combobox</em>&quot; 上使用此设置，因为用户无法
+                                    控制所选内容。<br />
+                                    对于 &quot;<em>FileRequest</em>&quot; 和
+                                    &quot;<em>DirRequest</em>&quot; 控件，此项应设置为最大 260。<br />
+                                    在 &quot;<em>Label</em>&quot; 控件上忽略。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>MinLen</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    对选定的控件进行验证，以强制用户输入最小长度的文本。<br />
+                                    如果用户指定的文本少于此值，当他们单击
+                                    &quot;OK&quot; 时将出现消息框，并且对话框不会被关闭。<br />
+                                    与 MaxLen 不同，这对于 &quot;<em>Combobox</em>&quot; 控件非常有用。
+                                    通过将其设置为 &quot;1&quot;，程序将强制用户选择一个项目。<br />
+                                    在 &quot;<em>Label</em>&quot; 控件上忽略。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>ValidateText</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    如果字段未通过 &quot;<em>MinLen</em>&quot; 或 &quot;<em>MaxLen</em>&quot; 的测试，
+                                    将显示带有此文本的消息框。<br />
+                                    <br />
+                                    <strong>注意：</strong>\r\n 将被转换为换行，两个反斜杠将
+                                    被转换为一个 - \\。下面<a href="#escaping">描述</a>了用于在与此格式之间转换文本的 NSIS 函数。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Left<br />
+                                        Right<br />
+                                        Top<br />
+                                        Bottom</strong></td>
+                                <td class="lefttable">
+                                    <em>（必需）</em></td>
+                                <td class="righttable">
+                                    此控件在对话框上的位置。所有大小应以
+                                    对话框单位设置。要获得控件的正确尺寸，请使用资源编辑器
+                                    设计您的对话框并将尺寸复制到 INI 文件中。<br />
+                                    <br />
+                                    <strong>注意：</strong>您可以指定负坐标来指定
+                                    距右边或底边的距离。<br />
+                                    <br />
+                                    <strong>注意（2）：</strong>对于组合框或下拉列表，&quot;<em>bottom</em>&quot;
+                                    值的使用方式不同。<br />
+                                    在这种情况下，bottom 值是弹出列表显示时窗口的最大尺寸。
+                                    其他时候，组合框会自动调整大小为
+                                    一个元素高。如果您遇到看不到组合框下拉列表的问题，
+                                    请检查 bottom 值并确保它足够大。所需高度的大致参考
+                                    是列表中的项目数乘以 8，再加 20。<br />
+                                    <br />
+                                    <strong>注意（3）：</strong>FileRequest 和 DirRequest 控件将为浏览按钮
+                                    分配 15 个对话框单位。请使此控件足够宽，以便
+                                    可以看到文本框的内容。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Filter</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    指定在 &quot;<em>FileRequest</em>&quot; 控件中使用的过滤器。<br />
+                                    这是通过将条目对放在一起构建的，每个项目由
+                                    | 字符分隔。<br />
+                                    每对中的第一个值是要显示的过滤器文本。<br />
+                                    第二个值是用于匹配文件的模式。<br />
+                                    例如，您可以指定：<br />
+                                    Filter=文本文件|*.txt|程序|*.exe;*.com|所有文件|*.*<br />
+                                    如果未指定，则过滤器默认为 所有文件|*.*<br />
+                                    <br />
+                                    <strong>注意：</strong>您不应在 | 字符周围放置任何额外的空格。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Root</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    由 <strong>DirRequest</strong> 控件用于指定搜索的根目录。
+                                    默认情况下，这允许用户浏览计算机上的任何目录。
+                                    这将限制搜索到系统上的特定目录。</td>
+                            </tr>
+                            <tr>
+                                <td class="lefttable">
+                                    <strong>Flags</strong></td>
+                                <td class="lefttable">
+                                    <em>（可选）</em></td>
+                                <td class="righttable">
+                                    这指定了不同控件显示的附加标志。每个值
+                                    应由 | 字符分隔，并且您应该注意不要在 | 字符周围放置任何空格。<br />
+                                    <table class="righttable">
+                                        <tr>
+                                            <td class="righttable">
+                                                <strong>值</strong></td>
+                                            <td class="righttable">
+                                                <strong>含义</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                REQ_SAVE</td>
+                                            <td class="righttable">
+                                                使 &quot;<em>FileRequest</em>&quot; 控件显示"另存为"对话框。
+                                                如果未指定，则使用"打开"对话框。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                FILE_MUST_EXIST</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 用于确定所选文件是否必须存在。<br />
+                                                仅在显示"打开"对话框时适用。<br />
+                                                目前除了通过浏览按钮外，不强制文件必须存在。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                FILE_EXPLORER</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 使用，启用新的文件请求外观（推荐）</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                FILE_HIDEREADONLY</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 使用，在打开对话框中隐藏
+                                                "以只读方式打开"复选框。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                WARN_IF_EXIST</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 用于在所选文件
+                                                已存在时显示警告消息。<br />
+                                                警告消息仅对通过浏览按钮选择的文件显示。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                PATH_MUST_EXIST</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 用于强制路径必须存在。
+                                                防止用户在浏览对话框窗口中输入不存在的路径。<br />
+                                                这仅验证通过浏览按钮选择的路径。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                PROMPT_CREATE</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>FileRequest</em>&quot; 用于在所选文件
+                                                不存在时显示警告。但是，它仍然允许用户选择该文件。<br />
+                                                这仅对通过浏览按钮选择的文件显示警告。<br />
+                                                不能与 REQ_SAVE 一起使用。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                RIGHT</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>Checkbox</em>&quot; 和 &quot;<em>Radiobutton</em>&quot; 控件
+                                                用于指定将复选框放在文本右侧而不是默认的左侧。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                MULTISELECT</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>Listbox</em>&quot; 控件使用。每次用户单击或双击
+                                                列表框中的字符串时，切换字符串选择状态。用户可以
+                                                选择任意数量的字符串。如果未指定此标志和 EXTENDEDSELCT，
+                                                则只能从列表中选择一个项目。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                EXTENDEDSELCT</td>
+                                            <td class="righttable">
+                                                由 &quot;<em>Listbox</em>&quot; 控件使用。允许使用 SHIFT 键和鼠标
+                                                或特殊键组合选择多个项目。如果未指定此标志和
+                                                MULTISELECT，则只能从列表中选择一个项目。</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="righttable">
+                                                RESIZETOFIT</td>
+                                            <td class="righttable">
+                                                使 &quot;<em>Bitmap</em>&quot; 控件将图像调整为控件的尺寸。
+                                                也可用于支持自定义 DPI 设置。如果不使用此选项，
+                                                图像将在指定区域内居中。</td>
+                                        </tr>
+                                        <td class="righttable">
+                                            TRANSPARENT</td>
+                                        <td class="righttable">
+                                            由 &quot;<em>Bitmap</em>&quot; 控件使用。隐藏与左上角像素颜色
+                                            相同的每个像素。这样可以透视到其后面的控件。
+                                            此标志与 RESIZETOFIT 标志和超过 256 色的位图组合使用时效果不佳。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    GROUP</td>
+                                <td class="righttable">
+                                    将此标志添加到一组控件的第一个控件以将它们分组。
+                                    分组控件允许您创建多组单选按钮，并使使用箭头键的键盘
+                                    导航更容易。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    FOCUS</td>
+                                <td class="righttable">
+                                    将焦点设置在指定的控件上，而不是第一个可获取焦点的控件。
+                                    如果有多个字段指定了此标志，则只有第一个会获得
+                                    焦点。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    NOTABSTOP</td>
+                                <td class="righttable">
+                                    当用户按下 Tab 键时不在该控件处停止。将 NOTABSTOP 添加到
+                                    组中除第一个之外的所有控件，以允许使用 Tab 键
+                                    在组之间导航。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    DISABLED</td>
+                                <td class="righttable">
+                                    使控件被禁用。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    ONLY_NUMBERS</td>
+                                <td class="righttable">
+                                    由 &quot;<em>Text</em>&quot; 控件使用。强制用户只输入数字
+                                    到编辑框中。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    MULTILINE</td>
+                                <td class="righttable">
+                                    由 &quot;<em>Text</em>&quot; 控件使用。使控件接受多行文本。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    WANTRETURN</td>
+                                <td class="righttable">
+                                    由带多行模式的 &quot;<em>Text</em>&quot; 控件使用。指定当用户
+                                    在文本框中输入文本时按下 ENTER 键时插入回车。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    NOWORDWRAP</td>
+                                <td class="righttable">
+                                    由带多行模式的 &quot;<em>Text</em>&quot; 控件使用。禁用输入长行时
+                                    的自动换行。长行将滚动到一边。
+                                    指定 HSCROLL 标志也具有此效果。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    HSCROLL</td>
+                                <td class="righttable">
+                                    显示水平滚动条。当由带多行模式的 &quot;<em>Text</em>&quot;
+                                    控件使用时，这也禁用自动换行。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    VSCROLL</td>
+                                <td class="righttable">
+                                    显示垂直滚动条。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    READONLY</td>
+                                <td class="righttable">
+                                    由 &quot;<em>Text</em>&quot; 控件使用。阻止用户在编辑控件中输入或编辑
+                                    文本，但允许用户选择和复制文本。</td>
+                            </tr>
+                            <tr>
+                                <td class="righttable">
+                                    NOTIFY</td>
+                                <td class="righttable">
+                                    由 &quot;<em>Button</em>&quot;、&quot;<em>Link</em>&quot;、&quot;<em>CheckBox</em>&quot;、
+                                    &quot;<em>RadioButton</em>&quot;、&quot;<em>ListBox</em>&quot; 和 &quot;<em>DropList</em>&quot;
+                                    控件使用。当控件选择更改时，使 InstallOptions 调用您的 NSIS
+                                    自定义页面验证/离开函数。您的验证/离开函数可以读取
+                                    &quot;<em>Settings</em>&quot; 节中的 &quot;<em>State</em>&quot; 值
+                                    以确定哪个控件引发了通知（如果有），并执行一些适当的
+                                    操作，然后使用 Abort 指令（告诉 NSIS 返回页面）。
+                                    Examples\InstallOptions 文件夹包含一个示例脚本，展示如何使用此功能。</td>
+                            </tr>
+                        </table>
+            </td>
+        </tr>
+        <tr>
+            <td class="lefttable">
+                <strong>TxtColor</strong></td>
+            <td class="lefttable">
+                <em>（可选）</em></td>
+            <td class="righttable">
+                由 <strong>Link</strong> 控件用于指定文本的前景色。
+                格式：0xBBGGRR（十六进制）。</td>
+        </tr>
+        <tr>
+            <td class="lefttable">
+                <strong>HWND<br>
+                    HWND2</strong></td>
+            <td class="lefttable">
+                <em>（输出）</em></td>
+            <td class="righttable">
+                在 initDialog 返回后，这将包含此字段创建的控件的 HWND。
+                它可以用来代替 FindWindow 和 GetDlgItem。HWND2 包含
+                附加控件的 HWND，例如浏览按钮。</td>
+        </tr>
+    </table>
+    </div>
+    <h2 id="nsh">
+        头文件</h2>
+    <div>
+        <p>
+            InstallOptions 头文件提供了宏和函数来轻松创建自定义
+            对话框。您可以在脚本顶部包含它，如下所示：
+            <pre>
+!include InstallOptions.nsh
+</pre>
+    </div>
+    <h2 id="dialog">
+        创建对话框</h2>
+    <div>
+        <h3 id="extract">
+            提取 INI 文件</h3>
+        <div>
+            <p>
+                首先，您必须在 .onInit 函数（或卸载程序的 un.onInit）中
+                使用 INSTALLOPTIONS_EXTRACT 宏提取 InstallOptions INI 文件。
+                文件将被提取到一个自动创建的临时文件夹（NSIS 插件文件夹）中。</p>
+            <pre>
+Function .onInit
+  !insertmacro INSTALLOPTIONS_EXTRACT &quot;ioFile.ini&quot;
+FunctionEnd
+</pre>
+            <p>
+                如果 INI 文件位于其他目录，请使用 INSTALLOPTIONS_EXTRACT_AS。
+                第二个参数是临时文件夹中的文件名，这是
+                应该用作其他宏输入的文件名。</p>
+            <pre>
+Function .onInit
+  !insertmacro INSTALLOPTIONS_EXTRACT_AS &quot;..\ioFile.ini&quot; &quot;ioFile.ini&quot;
+FunctionEnd
+</pre>
+        </div>
+        <h3 id="display">
+            显示对话框</h3>
+        <div>
+            <p>
+                您可以在使用 Page 或 UninstPage 命令定义的页面函数中
+                调用 InstallOptions。有关页面系统的信息，
+                请查看 NSIS 文档（脚本参考 -&gt; Pages）。</p>
+            <pre>
+Page custom CustomPageFunction</pre>
+            <p>
+                要显示对话框，请使用 INSTALLOPTIONS_DISPLAY 宏：<pre>
+Function CustomPageFunction ;使用 Page 命令定义的函数名称
+  !insertmacro INSTALLOPTIONS_DISPLAY &quot;ioFile.ini&quot;
+FunctionEnd
+</pre>
+        </div>
+    </div>
+    <h2 id="input">
+        用户输入</h2>
+    <div>
+        <p>
+            要获取用户的输入，请使用 INSTALLOPTIONS_READ 宏读取 Field 的 State 值：</p>
+        <pre>
+!insertmacro INSTALLOPTIONS_READ $VAR &quot;ioFile.ini&quot; &quot;Field #&quot; &quot;Name&quot;
+</pre>
+    </div>
+    <h2 id="writing">
+        写入 INI 文件</h2>
+    <div>
+        <p>
+            INSTALLOPTIONS_WRITE 宏允许您在运行时将值写入 INI 文件，
+            以更改文本或控件设置：
+            <pre>
+!insertmacro INSTALLOPTIONS_WRITE &quot;ioFile.ini&quot; &quot;Field #&quot; &quot;Name&quot; &quot;Value&quot;
+</pre>
+    </div>
+    <h2 id="escape">
+        转义值</h2>
+    <div>
+        <p>
+            一些 InstallOptions 值被转义（类似于 &quot;C&quot; 字符串的方式）
+            以允许使用在 INI 文件值中通常无效的字符。
+            受影响的值有：</p>
+        <ul>
+            <li>ValidateText 字段</li>
+            <li>Label 字段的 Text 值</li>
+            <li>带有 MULTILINE 标志的 Text 字段的 State 值</li>
+        </ul>
+        <p>
+            转义字符是反斜杠字符 (&quot;\&quot;)，可用的
+            转义序列有：</p>
+        <table class="subtable">
+            <tr>
+                <td class="lefttable">
+                    &quot;\\&quot;</td>
+                <td class="righttable">
+                    反斜杠</td>
+            </tr>
+            <tr>
+                <td class="lefttable">
+                    &quot;\r&quot;</td>
+                <td class="righttable">
+                    回车（ASCII 13）</td>
+            </tr>
+            <tr>
+                <td class="lefttable">
+                    &quot;\n&quot;</td>
+                <td class="righttable">
+                    换行（ASCII 10）</td>
+            </tr>
+            <tr>
+                <td class="lefttable">
+                    &quot;\t&quot;</td>
+                <td class="righttable">
+                    制表符（ASCII 9）</td>
+            </tr>
+        </table>
+        <p>
+            INSTALLOPTIONS_READ_CONVERT 和 INSTALLOPTIONS_WRITE_CONVERT 宏会自动在安装程序代码中转换这些字符。
+            在卸载程序代码中，使用 INSTALLOPTIONS_READ_UNCONVERT
+            和 INSTALLOPTIONS_WRITE_UNCONVERT。</p>
+        <p>
+            要在脚本中使用这些宏，需要包含转换函数：</p>
+        <pre>
+;对于 INSTALLOPTIONS_READ_CONVERT
+  !insertmacro INSTALLOPTIONS_FUNCTION_READ_CONVERT
+;对于 INSTALLOPTIONS_WRITE_CONVERT
+  !insertmacro INSTALLOPTIONS_FUNCTION_WRITE_CONVERT
+;对于 INSTALLOPTIONS_READ_UNCONVERT
+  !insertmacro INSTALLOPTIONS_UNFUNCTION_READ_CONVERT
+;对于 INSTALLOPTIONS_WRITE_UNCONVERT
+  !insertmacro INSTALLOPTIONS_UNFUNCTION_WRITE_CONVERT
+</pre>
+    </div>
+    <h2 id="validate">
+        输入验证</h2>
+    <div>
+        <p>
+            要验证用户输入（例如，检查用户是否填写了文本框），
+            请使用 Page 命令的 leave 函数，并在验证失败时使用 Abort：</p>
+        <pre>
+Function ValidateCustom
+
+  !insertmacro INSTALLOPTIONS_READ $R0 "test.ini" "Field 1" "State"
+  StrCmp $R0 "" 0 +3
+    MessageBox MB_ICONEXCLAMATION|MB_OK "请输入您的姓名。"
+    Abort
+
+FunctionEnd
+</pre>
+    </div>
+    <h2 id="dialogreturn">
+        返回值</h2>
+    <div>
+        创建对话框后（使用 display 或 show），返回值可用：</p>
+        <ul>
+            <li>success - 用户按下了"下一步"按钮</li>
+            <li>back - 用户按下了"后退"按钮</li>
+            <li>cancel - 用户按下了"取消"按钮</li>
+            <li>error - 发生错误，无法显示对话框。</li>
+        </ul>
+        <p>
+            只有在需要特别处理时才需要检查此值，例如
+            当用户按下后退按钮时执行某些操作。</p>
+        <p>
+            如果需要返回值，请使用 INSTALLOPTIONS_DISPLAY_RETURN 或 INSTALLOPTIONS_SHOW_RETURN
+            宏。返回值将被添加到堆栈中，因此您可以使用 Pop 命令
+            获取它。</p>
+    </div>
+    <h2 id="reserve">
+        保留文件</h2>
+    <div>
+        <p>
+            使用固实压缩时，重要的是在用户界面函数中提取的文件
+            位于数据块中其他文件之前。否则，
+            显示页面之前可能会有延迟。</p>
+        <p>
+            为确保这一点，在所有区段和函数之前添加 InstallOptions 和
+            INI 文件的 ReserveFile 命令：</p>
+        <pre>
+ReserveFile &quot;test.ini&quot;
+ReserveFile /plugin InstallOptions.dll
+</pre>
+    </div>
+    <h2>
+        字体和颜色</h2>
+    <div>
+        <p>
+            要自定义 InstallOptions 对话框上的字体或颜色，可以使用
+            INSTALLOPTIONS_INITDIALOG 和 INSTALLOPTIONS_SHOW 宏。</p>
+        <p>
+            INSTALLOPTIONS_INITDIALOG 在内存中创建对话框，但不显示它。
+            插入此宏后，您可以设置字体和颜色，然后插入
+            INSTALLOPTIONS_SHOW 来显示对话框。</p>
+        <p>
+            INSTALLOPTIONS_INITDIALOG 宏还将自定义对话框的 HWND 推入
+            堆栈。每个控件的控件 HWND 可在 INI 文件中相应字段的
+            HWND 条目中找到。</p>
+        <p>
+            使用自定义字体的示例：</p>
+        <pre>
+Var HWND
+Var DLGITEM
+Var FONT
+
+Function FunctionName ;使用 Page 命令定义的函数名称
+
+  !insertmacro INSTALLOPTIONS_INITDIALOG &quot;ioFile.ini&quot;
+  Pop $HWND ;对话框的 HWND
+
+  !insertmacro INSTALLOPTIONS_READ $DLGITEM &quot;ioFile.ini&quot; &quot;Field 1&quot; &quot;HWND&quot;
+
+  ;$DLGITEM 包含第一个字段的 HWND
+  CreateFont $FONT &quot;Tahoma&quot; 10 700
+  SendMessage $DLGITEM ${WM_SETFONT} $FONT 0
+
+  !insertmacro INSTALLOPTIONS_SHOW
+
+FunctionEnd
+</pre>
+    </div>
+    <h2 id="credits">
+        致谢</h2>
+    <div>
+        <p>
+            原始版本由 Michael Bishop 编写<br />
+            DLL 版本由 Nullsoft, Inc. 编写<br />
+            DLL 版本 2 由 Amir Szekely、ORTIM、Joost Verburg 编写<br />
+            新文档由 Joost Verburg 编写</p>
+    </div>
+    <h2 id="license">
+        许可证</h2>
+    <div>
+        <pre>
+原始版本 版权所有 &copy; 2001 Michael Bishop
+DLL 版本 1 版权所有 &copy; 2001-2002 Nullsoft, Inc.、ORTIM
+DLL 版本 2 版权所有 &copy; 2003-2026 Amir Szekely、Joost Verburg、Dave Laundon
+
+本软件按"原样"提供，不提供任何明示或默示的
+担保。在任何情况下，作者均不对因使用本软件而导致的
+任何损害承担责任。
+
+允许任何人为任何目的使用本软件，包括商业应用，
+并可自由修改和重新分发，但须遵守以下限制：
+
+1. 不得歪曲本软件的来源；
+   您不得声称您编写了原始软件。
+   如果您在产品中使用本软件，希望
+   在产品文档中致谢，但不是必须的。
+2. 修改后的版本必须明确标明，
+   不得歪曲为原始软件。
+3. 不得从任何分发中删除或修改此声明。
+</pre>
+    </div>
+    </div> </td> </tr> </table>
+</body>
+</html>

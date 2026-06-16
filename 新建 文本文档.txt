@@ -1,0 +1,1 @@
+$env:PATH += ";D:\Computer\Qt653\Tools\mingw1120_64\bin"; & "D:\Computer\Qt653\Tools\mingw1120_64\bin\mingw32-make.exe" release

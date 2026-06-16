@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icno.ico</file>
+        <file>CHANGELOG.txt</file>
+        <file>QRZZ.png</file>
+    </qresource>
+</RCC>

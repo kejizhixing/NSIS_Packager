@@ -1,0 +1,91 @@
+BgImage.DLL - NSIS 扩展 DLL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+在 NSIS 窗口后面显示图像或渐变背景，可附带用户自定义的文本和/或图像。
+也可以播放 WAV 文件。
+
+使用示例请参见 Example.nsi。
+
+用法
+~~~~
+
+1) 调用 SetBg 设置背景
+2) 调用 AddText 或 AddImage 添加文本和图像
+3) 调用 Redraw 更新背景窗口
+4) 可选 - 重复步骤 2-3 添加更多图像
+           或
+   调用 Clear 并重复步骤 1-3 设置全新背景。
+5) 当不再需要背景时调用 Destroy（例如在 .onGUIEnd 中）
+
+注意事项
+~~~~~
+
+* 此插件需要 NSIS 2.42 及以上版本。
+
+* 不要从 Section 或 Section 调用的函数中调用 SetBg（它会创建窗口）。
+   BgImage 必须从 GUI 线程运行，因为安装线程不支持 GUI 处理。
+
+可用函数
+~~~~~~~~
+
+SetBg [/FILLSCREEN|/TILED] 位图路径
+SetBg /GRADIENT R G B R G B
+   设置背景并在必要时创建窗口
+   使用 /FILLSCREEN 使图像填满屏幕
+   使用 /TILED 设置平铺背景
+   使用 /GRADIENT 设置渐变背景
+
+   如果已调用 SetReturn on，则在堆栈上返回 "success"
+     或错误字符串（如果发生错误）
+
+   不要在 .onInit 中使用！
+
+AddImage [/TRANSPARENT R G B] 位图路径 X Y
+   在背景窗口的 (X,Y) 位置添加图像
+     X 和 Y 可以为负数，表示从右边/底部的距离
+   使用 /TRANSPARENT 使 BgImage 透明绘制图像
+     使用 R G B 定义透明色
+
+   如果已调用 SetReturn on，则在堆栈上返回 "success"
+     或错误字符串（如果发生错误）
+
+AddText 文本 字体句柄 R G B X1 Y1 X2 Y2
+  向背景窗口添加文本
+  使用 NSIS 的 CreateFont 创建字体并将其作为字体句柄传递
+  使用 R G B 设置文本颜色
+  第一个 X Y 用于文本框的左上角
+  第二个 X Y 用于文本框的右下角
+  X 和 Y 可以为负数，表示从右边/底部的距离
+
+  如果已调用 SetReturn on，则在堆栈上返回 "success"
+     或错误字符串（如果发生错误）
+
+Clear
+   清除所有当前的背景、图像和文本
+
+Destroy
+   销毁当前背景窗口
+   Destroy 自动调用 Clear
+
+Sound [/WAIT|/LOOP] WAV文件路径
+Sound /STOP
+   播放波形文件
+   使用 /WAIT 等待声音播放完毕
+   使用 /LOOP 循环播放声音
+   使用 Sound /STOP 停止循环
+
+SetReturn on|off
+   启用/禁用 SetBg、AddImage 和 AddText 的返回值
+   默认值为 off，因为所有可能的错误要么是您在
+     调试脚本时应处理的问题（如"无法加载位图"），
+     要么是您无法处理的错误（如"内存分配错误"）
+
+致谢
+~~~~
+
+编码：Amir Szekely（即 KiCHiK）
+
+Ximon Eighteen（即 Sunjammer）- 修复了窗口标题栏问题
+iceman_k - 文本创意及原始实现
+Lajos Molnar（即 orfanik）- 平铺创意及原始实现
+Jason Reis - 编码帮助

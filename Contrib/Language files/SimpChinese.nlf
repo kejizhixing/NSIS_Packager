@@ -1,0 +1,191 @@
+﻿# Header, don't edit
+NLF v6
+# 开始编辑此处
+# Language ID
+2052
+# 字体和大小 - 破折号 (-) 表示默认
+宋体
+9
+# 代码页 - 破折号 (-) 表示 ASCII 代码页
+936
+# RTL - 任何非 RTL 的值均表示 LTR
+-
+# 翻译者: Nanlon <nljs.site>
+# ^Branding
+Nullsoft Install System %s
+# ^SetupCaption
+$(^Name) 安装
+# ^UninstallCaption
+$(^Name) 卸载
+# ^LicenseSubCaption
+: 许可协议
+# ^ComponentsSubCaption
+: 安装选项
+# ^DirSubCaption
+: 安装文件夹
+# ^InstallingSubCaption
+: 正在安装
+# ^CompletedSubCaption
+: 已完成
+# ^UnComponentsSubCaption
+: 卸载选项
+# ^UnDirSubCaption
+: 卸载文件夹
+# ^ConfirmSubCaption
+: 确认
+# ^UninstallingSubCaption
+: 正在卸载
+# ^UnCompletedSubCaption
+: 已完成
+# ^BackBtn
+< 上一步(&B)
+# ^NextBtn
+下一步(&N) >
+# ^AgreeBtn
+我同意(&A)
+# ^AcceptBtn
+我接受许可协议的条款(&A)
+# ^DontAcceptBtn
+我不接受许可协议的条款(&D)
+# ^InstallBtn
+安装(&I)
+# ^UninstallBtn
+卸载(&U)
+# ^CancelBtn
+取消
+# ^CloseBtn
+关闭(&C)
+# ^BrowseBtn
+浏览(&R)...
+# ^ShowDetailsBtn
+显示详细信息(&D)
+# ^ClickNext
+单击“下一步”继续。
+# ^ClickInstall
+单击“安装”开始安装。
+# ^ClickUninstall
+单击“卸载”开始卸载。
+# ^Name
+名称
+# ^Completed
+已完成
+# ^LicenseText
+安装 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请单击“我同意”。
+# ^LicenseTextCB
+安装 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请选中下方的复选框。$_CLICK
+# ^LicenseTextRB
+安装 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请选择下方的第一个选项。$_CLICK
+# ^UnLicenseText
+卸载 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请单击“我同意”。
+# ^UnLicenseTextCB
+卸载 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请选中下方的复选框。$_CLICK
+# ^UnLicenseTextRB
+卸载 $(^NameDA) 之前，请审阅许可协议。如果您接受协议中的所有条款，请选择下方的第一个选项。$_CLICK
+# ^Custom
+自定义
+# ^ComponentsText
+勾选您要安装的组件，并取消勾选不需要安装的组件。$_CLICK
+# ^ComponentsSubText1
+选择安装类型:
+# ^ComponentsSubText2_NoInstTypes
+选择要安装的组件:
+# ^ComponentsSubText2
+或者，选择您要安装的可选组件:
+# ^UnComponentsText
+勾选您要卸载的组件，并取消勾选不需要卸载的组件。$_CLICK
+# ^UnComponentsSubText1
+选择卸载类型:
+# ^UnComponentsSubText2_NoInstTypes
+选择要卸载的组件:
+# ^UnComponentsSubText2
+或者，选择您要卸载的可选组件:
+# ^DirText
+安装程序将把 $(^NameDA) 安装到以下文件夹。要安装到其他文件夹，请单击“浏览”并选择其他文件夹。$_CLICK
+# ^DirSubText
+目标文件夹
+# ^DirBrowseText
+选择安装 $(^NameDA) 的文件夹:
+# ^UnDirText
+安装程序将从以下文件夹卸载 $(^NameDA)。要从其他文件夹卸载，请单击“浏览”并选择其他文件夹。$_CLICK
+# ^UnDirSubText
+""
+# ^UnDirBrowseText
+选择从中卸载 $(^NameDA) 的文件夹:
+# ^SpaceAvailable
+"可用空间: "
+# ^SpaceRequired
+"所需空间: "
+# ^UninstallingText
+$(^NameDA) 将从以下文件夹被卸载。$_CLICK
+# ^UninstallingSubText
+卸载来源:
+# ^FileError
+打开文件写入时出错: \r\n\r\n$0\r\n\r\n单击“中止”停止安装，\r\n“重试”再试一次，或\r\n“忽略”跳过此文件。
+# ^FileError_NoIgnore
+打开文件写入时出错: \r\n\r\n$0\r\n\r\n单击“重试”再试一次，或\r\n“取消”停止安装。
+# ^CantWrite
+"无法写入: "
+# ^CopyFailed
+复制失败
+# ^CopyTo
+"复制到 "
+# ^Registering
+"正在注册: "
+# ^Unregistering
+"正在注销: "
+# ^SymbolNotFound
+"找不到符号: "
+# ^CouldNotLoad
+"无法加载: "
+# ^CreateFolder
+"创建文件夹: "
+# ^CreateShortcut
+"创建快捷方式: "
+# ^CreatedUninstaller
+"已创建卸载程序: "
+# ^Delete
+"删除文件: "
+# ^DeleteOnReboot
+"重启时删除: "
+# ^ErrorCreatingShortcut
+"创建快捷方式时出错: "
+# ^ErrorCreating
+"创建时出错: "
+# ^ErrorDecompressing
+解压数据时出错！安装程序可能已损坏？
+# ^ErrorRegistering
+注册 DLL 时出错
+# ^ExecShell
+"执行 Shell 操作: "
+# ^Exec
+"执行: "
+# ^Extract
+"解压: "
+# ^ErrorWriting
+"解压: 写入文件时出错 "
+# ^InvalidOpcode
+安装程序已损坏: 无效操作码
+# ^NoOLE
+"没有 OLE 对象: "
+# ^OutputFolder
+"输出文件夹: "
+# ^RemoveFolder
+"删除文件夹: "
+# ^RenameOnReboot
+"重启时重命名: "
+# ^Rename
+"重命名: "
+# ^Skipped
+"已跳过: "
+# ^CopyDetails
+将详细信息复制到剪贴板
+# ^LogInstall
+记录安装过程
+# ^Byte
+B
+# ^Kilo
+ K
+# ^Mega
+ M
+# ^Giga
+ G

@@ -1,0 +1,87 @@
+nsisFirewall 1.2 -- 用于Windows内置防火墙简单任务的小型NSIS插件
+网站：http://wiz0u.free.fr/prog/nsisFirewall
+---------------------------------------------------------
+
+nsisFirewall允许您执行2项任务：
+- 将应用程序添加到Windows防火墙例外列表
+- 从Windows防火墙例外列表中移除应用程序
+
+不用检查它是否是带有内置防火墙的Windows版本
+不用检查防火墙是否启用
+不要尝试完全禁用防火墙
+为什么要添加特定的端口规则，当你可以简单地为你正在安装的应用程序解锁网络？
+
+只需在NSIS安装部分的末尾调用 nsisFirewall::AddAuthorizedApplication
+    并在卸载程序部分调用 nsisFirewall::RemoveAuthorizedApplication
+
+
+
+使用方法
+-----
+nsisFirewall::AddAuthorizedApplication "<application path>" "<rule name>"
+nsisFirewall::RemoveAuthorizedApplication "<application path>"
+
+<application path> 是您希望被授权访问网络（或接受传入连接）的应用程序的完整路径
+
+<rule name> 是在防火墙控制面板列表中给这个例外条目的标题
+
+
+返回值
+------------
+
+这两个函数在堆栈顶部返回一个整数状态
+可能的状态有：
+    0:  操作成功执行
+    <0: 发生错误（值是一个HRESULT错误代码，参见MSDN获取信息）
+    >0: 不应该返回这样的状态（正的HRESULT是成功代码）
+
+
+注意事项
+-----
+1) 您的安装程序必须以管理员权限运行才能使nsisFirewall工作
+2) 如果您的应用程序在调用nsisFirewall *之前*没有安装在系统上，AddAuthorizedApplication将返回一个“文件未找到”的HRESULT代码
+3) 即使应用程序不在例外列表中，RemoveAuthorizedApplication也会返回成功
+4) 大多数时候你不需要检查返回值（但不要忘记弹出它）
+    因为如果nsisFirewall未能添加您的应用程序，您也无能为力
+5) 运行 "firewall.cpl" 显示防火墙控制面板（它不会刷新，所以关闭/重新打开它）
+6) 源代码应该使用MSVC 6.0编译，以便使用MSVCRT.DLL，因为更
+    新的运行时库DLL可能在目标系统上不可用
+
+示例脚本
+--------------
+
+    ; 将记事本添加到授权列表
+    nsisFirewall::AddAuthorizedApplication "$WINDIR\Notepad.exe" "nsisFirewall 测试"
+    Pop $0
+    IntCmp $0 0 +3
+        MessageBox MB_OK "添加程序到防火墙例外列表时发生错误（结果=$0）"
+        Return
+    MessageBox MB_OK "程序已添加到防火墙例外列表"
+
+    ; 从授权列表中移除记事本
+    nsisFirewall::RemoveAuthorizedApplication "$WINDIR\Notepad.exe"
+    Pop $0
+    IntCmp $0 0 +3
+        MessageBox MB_OK "从防火墙例外列表中移除程序时发生错误（结果=$0）"
+        Return
+    MessageBox MB_OK "程序已从防火墙例外列表中移除"
+
+版本历史
+---------------
+1.2 : 添加了Unicode-NSIS版本（nsisFirewallW） -- 感谢Guilherme B. Versiani
+1.1 : 正确处理2个错误案例
+1.0 : 首次发布
+
+许可证
+-------
+版权所有 (c) 2007-2009 Olivier Marcoux
+
+本软件按“原样”提供，不附带任何明示或暗示的保证。在任何情况下，作者均不对因使用本软件而产生的任何损害承担责任。
+
+允许任何人出于任何目的使用本软件，包括商业应用，并可自由修改和重新分发，但须遵守以下限制：
+
+    1. 不得歪曲本软件的来源；您不得声称您编写了原始软件。如果您在产品中使用本软件，产品文档中的致谢将不被要求，但将不胜感激。
+
+    2. 修改后的源版本必须明确标记为此类，并且不得被误认为是原始软件。
+
+    3. 本通知不得从任何源分发中删除或更改。

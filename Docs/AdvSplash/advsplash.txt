@@ -1,0 +1,49 @@
+AdvSplash.dll - 小巧（5.5KB）、简单的插件，用于在 NSIS 安装程序中
+显示启动画面，具有炫酷的淡入淡出效果（Win2000+）和透明度。
+
+使用方法：
+
+创建启动画面的 .BMP 文件。
+创建要在启动画面显示时播放的 .WAV 文件。（可选）
+
+将以下行添加到您的 .NSI 文件中：
+
+Function .onInit
+  InitPluginsDir
+  File "/oname=$PluginsDir\spltmp.bmp" "${NSISDIR}\Contrib\Graphics\Wizard\llama.bmp"
+
+; 可选
+; File /oname=$PluginsDir\spltmp.wav "my_splashsound.wav"
+
+  advsplash::show 1000 600 400 -1 $PluginsDir\spltmp
+
+  Pop $0 ; 如果用户提前关闭了启动画面，$0 为 '1'；
+         ; 如果一切正常关闭，为 '0'；如果发生错误，为 '-1'。
+
+FunctionEnd
+
+调用格式
+        advsplash::show 延迟 淡入 淡出 关键色 文件名
+
+延迟 - 显示启动画面的时长（毫秒）
+淡入 - 淡入场景的时长（毫秒）（不计入延迟）
+淡出 - 淡出场景的时长（毫秒）（不计入延迟）
+关键色 - 用于透明度的颜色，可以是任何 RGB 值
+        （例如 R=255 G=100 B=16 -> KeyColor=0xFF6410），
+        如果图像中没有透明色，请使用 KeyColor=-1。
+文件名 - 启动画面位图文件名（不含 .bmp 扩展名）。使用的 BMP 文件
+        将是此参数.bmp，使用的波形文件（如果存在）将是此参数.wav。
+
+（如果您已有 .onInit 函数，请将上述内容放入其中）
+
+注意 1：淡入/淡出仅支持 win2k/winxp 系统，所有其他系统将显示
+简单启动画面，延迟 = 延迟 + 淡入 + 淡出。另外，我注意到我的 winXP
+在 16 bpp 下不使用透明色，因此对于低于 32 bpp 且带有透明色的图像，
+不会产生淡入淡出效果。
+
+注意 2：如果用户提前关闭了启动画面，splash 的返回值为 1
+（从堆栈中弹出）
+
+-Justin
+由 Amir Szekely（kichik）转换为插件 DLL
+淡入淡出和透明度：Nik Medved（brainsucker）
